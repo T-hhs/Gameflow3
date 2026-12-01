@@ -11,9 +11,20 @@ public static class Register
         app.MapPost("/register", async (
             RegisterDto dto,
             UserManager<IdentityUser> userManager,
+            RoleManager<IdentityRole> roleManager,
             ILoggerFactory loggerFactory) =>
         {
             var logger = loggerFactory.CreateLogger(nameof(Register));
+
+            if (!await roleManager.RoleExistsAsync("Team"))
+            {
+                logger.LogError(
+                    "Registration cannot proceed because the Team role does not exist.");
+
+                return Results.Problem(
+                    title: "Registratie kan niet worden afgerond.",
+                    statusCode: StatusCodes.Status500InternalServerError);
+            }
 
             var user = new IdentityUser
             {

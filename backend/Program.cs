@@ -9,6 +9,7 @@ using backend.data;
 using backend.features.auth;
 
 var builder = WebApplication.CreateBuilder(args);
+var isTestingEnvironment = builder.Environment.IsEnvironment("Testing");
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -42,7 +43,8 @@ builder.Services.Configure<IdentityOptions>(options =>
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.HttpOnly = true;
-    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+    options.Cookie.SecurePolicy =
+        builder.Environment.IsDevelopment() || isTestingEnvironment
         ? CookieSecurePolicy.SameAsRequest
         : CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Lax;
@@ -206,7 +208,7 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-if (!app.Environment.IsDevelopment())
+if (!app.Environment.IsDevelopment() && !isTestingEnvironment)
 {
     app.UseHttpsRedirection();
 }
@@ -226,3 +228,7 @@ app.MapLoginEndpoint();
 app.MapRoleManagementEndpoints();
 
 app.Run();
+
+public partial class Program
+{
+}
