@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using backend.dtos;
 
 namespace backend.features.auth;
@@ -9,8 +10,11 @@ public static class Register
     {
         app.MapPost("/register", async (
             RegisterDto dto,
-            UserManager<IdentityUser> userManager) =>
+            UserManager<IdentityUser> userManager,
+            ILoggerFactory loggerFactory) =>
         {
+            var logger = loggerFactory.CreateLogger(nameof(Register));
+
             var user = new IdentityUser
             {
                 UserName = dto.Gebruikersnaam
@@ -23,19 +27,42 @@ public static class Register
                 return Results.BadRequest(result.Errors);
             }
 
-            if (dto.Rol != "Team" && dto.Rol != "Spelleider")
-            {
-                return Results.BadRequest("Ongeldige rol.");
-            }
-
-            var roleResult = await userManager.AddToRoleAsync(user, dto.Rol);
+            var roleResult = await userManager.AddToRoleAsync(user, "Team");
 
             if (!roleResult.Succeeded)
             {
-                return Results.BadRequest(roleResult.Errors);
+                var cleanupResult = await userManager.DeleteAsync(user);
+                var roleErrors = string.Join(
+                    ", ",
+                    roleResult.Errors.Select(error => error.Code));
+
+                if (!cleanupResult.Succeeded)
+                {
+                    var cleanupErrors = string.Join(
+                        ", ",
+                        cleanupResult.Errors.Select(error => error.Code));
+                    logger.LogError(
+                        "Kan de Team role niet toewijzen ({RoleErrors}) of de nieuwe gebruiker verwijderen ({CleanupErrors}).",
+                        roleErrors,
+                        cleanupErrors);
+
+                    return Results.Problem(
+                        title: "Registratie is mislukt en het nieuwe account kon niet worden verwijderd.",
+                        statusCode: StatusCodes.Status500InternalServerError);
+                }
+
+                logger.LogError(
+                    "Kan de Team role niet toewijzen naar een nieuw geregistreerde gebruiker. Identiteit errors: {RoleErrors}",
+                    roleErrors);
+
+                return Results.Problem(
+                    title: "Registratie kon niet worden afgerond.",
+                    statusCode: StatusCodes.Status500InternalServerError);
             }
 
             return Results.Ok("Gebruiker geregistreerd");
-        });
+        })
+        .AllowAnonymous()
+        .RequireRateLimiting("RegistrationRateLimit");
     }
 }

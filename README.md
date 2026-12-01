@@ -13,5 +13,15 @@ Dit is één zelfstandig HTML-bestand met ingebouwde CSS en JavaScript. Het beva
 ## Belangrijke afbakening
 Dit is een front-enddemonstratie, geen volledige GameFlow-game. De getoonde scenario's, KPI's, hints, scores en puntentoekenning zijn voorbeeldgegevens. De officiële spelregels en teksten moeten met de projectrequirements worden gevalideerd. Er is geen backend, database, login of permanente opslag.
 
+## Backend Identity bootstrap
+De backend kan de eerste Admin-account eenmalig aanmaken met configuratie. Gebruik lokaal .NET User Secrets (vul zelf een gebruikersnaam en sterk wachtwoord in):
+
+```powershell
+dotnet user-secrets set "AdminBootstrap:UserName" "<gebruikersnaam>" --project backend\backend.csproj
+dotnet user-secrets set "AdminBootstrap:Password" "<sterk-wachtwoord>" --project backend\backend.csproj
+```
+
+Na de eerste succesvolle start kan deze bootstrapconfiguratie worden verwijderd. De aangemaakte Admin blijft in de database bestaan. Nieuwe Team-accounts kunnen alleen Team worden; een Admin kan een bestaande gebruiker via `POST /admin/users/{userName}/spelleider` de rol Spelleider geven. De gebruiker moet opnieuw inloggen voordat de nieuwe rol in de Identity-cookie beschikbaar is.
+
 ## Korte uitleg voor assessment
 Ik heb een zelfstandig front-endprototype gemaakt met HTML voor de structuur, CSS voor de vormgeving en JavaScript voor navigatie en interacties. De gebruiker kan door scenario's, doelen, events, de spellenronde en resultaten navigeren. Voor de demonstratie gebruik ik voorbeeldgegevens. De officiële spelregels en scoreberekening moeten nog worden gevalideerd met de requirements."

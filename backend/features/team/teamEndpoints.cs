@@ -9,7 +9,8 @@ public static class TeamEndpoints
         RouteGroupBuilder teamGroup = endpoints.MapGroup("/team").WithTags("Teams");
 
         teamGroup.MapTeamLoginEndpoint();
-        teamGroup.MapCreateTeamEndpoint();
+        teamGroup.MapCreateTeamEndpoint()
+            .RequireAuthorization("SpelleiderPolicy");
 
         return teamGroup;
     }

@@ -24,5 +24,5 @@ GROUP BY T.groepscode, T.teamnaam; */
 USE Gameflow3;
 GO
 
-SELECT *
-FROM AspNetRoles;
+SELECT UserName FROM AspNetUsers;
+SELECT * FROM AspNetUserRoles;
