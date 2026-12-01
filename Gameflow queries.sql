@@ -21,5 +21,8 @@ JOIN Bepaling B
 ON S.supermarktnr = B.supermarktnr
 GROUP BY T.groepscode, T.teamnaam; */
 
-SELECT *
-FROM AspNetRoles;
+USE Gameflow3;
+GO
+
+SELECT UserName FROM AspNetUsers;
+SELECT * FROM AspNetUserRoles;

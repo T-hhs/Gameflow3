@@ -8,8 +8,10 @@ public static class SmEndpoints
     {
         RouteGroupBuilder smGroup = endpoints.MapGroup("/supermarkt").WithTags("Supermarkten");
 
-        smGroup.MapGetSmEndpoint();
-        smGroup.MapCreateSmEndpoint();
+        smGroup.MapGetSmEndpoint()
+            .RequireAuthorization("TeamPolicy");
+        smGroup.MapCreateSmEndpoint()
+            .RequireAuthorization("SpelleiderPolicy");
 
         return smGroup;
     }

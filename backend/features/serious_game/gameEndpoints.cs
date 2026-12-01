@@ -8,8 +8,10 @@ public static class GameEndpoints
     {
         RouteGroupBuilder gameGroup = endpoints.MapGroup("/game").WithTags("Serious_Games");
 
-        gameGroup.MapGetGameEndpoint();
-        gameGroup.MapCreateGameEndpoint();
+        gameGroup.MapGetGameEndpoint()
+            .RequireAuthorization("TeamPolicy");
+        gameGroup.MapCreateGameEndpoint()
+            .RequireAuthorization("SpelleiderPolicy");
 
         return gameGroup;
     }
