@@ -229,6 +229,8 @@ app.MapRoleManagementEndpoints();
 
 app.Run();
 
+//Het is nodig voor de tests. 
+//Het maakt deze klasse publiek en uitbreidbaar zodat het naar de tests verwezen kan worden.
 public partial class Program
 {
 }
