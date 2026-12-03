@@ -25,4 +25,4 @@ USE Gameflow3;
 GO
 
 SELECT UserName FROM AspNetUsers;
-SELECT * FROM AspNetUserRoles;
+SELECT * FROM AspNetRoles;
