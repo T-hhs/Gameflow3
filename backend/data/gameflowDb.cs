@@ -13,4 +13,6 @@ public class gameflowDb : IdentityDbContext<IdentityUser>
     public DbSet<Serious_game> Games => Set<Serious_game>();
 
     public DbSet<Supermarkt> Supermarkt => Set<Supermarkt>();
+
+    public DbSet<KPI> Kpis => Set<KPI>();
 }
