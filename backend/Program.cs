@@ -71,6 +71,8 @@ builder.Services.AddAuthorization(options =>
         policy.RequireRole("Admin", "Spelleider"));
     options.AddPolicy("TeamPolicy", policy =>
         policy.RequireRole("Admin", "Spelleider", "Team"));
+    options.AddPolicy("TeamMemberPolicy", policy =>
+        policy.RequireRole("Team"));
 });
 
 builder.Services.AddCors(options =>

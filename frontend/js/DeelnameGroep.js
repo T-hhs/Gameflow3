@@ -60,6 +60,12 @@ form.addEventListener("submit", async (event) => {
             return;
         }
 
+        if (response.status === 409) {
+            feedback.textContent =
+                "Dit account is al aan een ander team gekoppeld.";
+            return;
+        }
+
         if (!response.ok) {
             feedback.textContent =
                 "Deelnemen is niet gelukt.";

@@ -16,10 +16,18 @@ public sealed class gameflowDbFactory : IDesignTimeDbContextFactory<gameflowDb>
         var environment = Environment.GetEnvironmentVariable(
             "ASPNETCORE_ENVIRONMENT") ?? "Development";
 
-        var configuration = new ConfigurationBuilder()
+        var configurationBuilder = new ConfigurationBuilder()
             .SetBasePath(backendDirectory)
             .AddJsonFile("appsettings.json", optional: true)
-            .AddJsonFile($"appsettings.{environment}.json", optional: true)
+            .AddJsonFile($"appsettings.{environment}.json", optional: true);
+
+        if (environment == "Development")
+        {
+            configurationBuilder.AddUserSecrets<gameflowDbFactory>(
+                optional: true);
+        }
+
+        var configuration = configurationBuilder
             .AddEnvironmentVariables()
             .Build();
 
