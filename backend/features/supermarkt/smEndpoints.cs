@@ -1,5 +1,3 @@
-
-
 using PortfolioBackend.Features.Blogs.GetBlog;
 
 public static class SmEndpoints

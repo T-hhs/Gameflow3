@@ -1,5 +1,3 @@
-
-
 public sealed class KPI
 {
     public int Id  {get; set;}

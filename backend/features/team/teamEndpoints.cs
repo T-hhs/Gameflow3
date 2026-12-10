@@ -1,7 +1,3 @@
-
-
-
-
 public static class TeamEndpoints
 {
     public static RouteGroupBuilder MapAllTeamEndpoints(this IEndpointRouteBuilder endpoints)

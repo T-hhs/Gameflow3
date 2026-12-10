@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using backend.data;
 
 public static class CreateGameHandler

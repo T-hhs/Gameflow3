@@ -1,7 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.OpenApi;
 using System.Threading.RateLimiting;
 
@@ -231,9 +229,3 @@ app.MapLoginEndpoint();
 app.MapRoleManagementEndpoints();
 
 app.Run();
-
-//Het is nodig voor de tests. 
-//Het maakt deze klasse publiek en uitbreidbaar zodat het naar de tests verwezen kan worden.
-public partial class Program
-{
-}

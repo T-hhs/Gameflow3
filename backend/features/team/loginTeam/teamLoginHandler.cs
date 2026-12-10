@@ -1,10 +1,7 @@
 using System.Data;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using backend.data;
-
-
 
 public static class TeamLoginHandler
 {
