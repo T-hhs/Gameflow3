@@ -224,6 +224,7 @@ app.UseAuthorization();
 app.MapAllTeamEndpoints();
 app.MapAllGameEndpoints();
 app.MapAllSmEndpoints();
+app.MapAllKpiEndpoints();
 
 app.MapRegisterEndpoint();
 app.MapLoginEndpoint();
