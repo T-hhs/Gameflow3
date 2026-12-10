@@ -122,7 +122,7 @@ public sealed class TeamMembershipTest
         using var client = factory.CreateClient();
         var userName = TestApiFactory.NewUserName();
         const string password = "T3st!Passw0rd-2026";
-        var team = await CreateTeamAsync(factory, "Team 1", "groep-1", game: 7);
+        var team = await CreateTeamAsync(factory, "Team 1", "groep-1");
 
         await factory.CreateUserAsync("Team", userName, password);
 
@@ -159,16 +159,23 @@ public sealed class TeamMembershipTest
     private static async Task<Team> CreateTeamAsync(
         TestApiFactory factory,
         string teamName = "Test team",
-        string groupCode = "test-group",
-        int game = 0)
+        string groupCode = "test-group")
     {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<gameflowDb>();
+        var game = new Serious_game
+        {
+            MaxAantalTeams = 10,
+            MaxTeamgrootte = 6
+        };
+        db.Games.Add(game);
+        await db.SaveChangesAsync();
+
         var team = new Team
         {
             Teamnaam = teamName,
             Groepscode = groupCode,
-            game = game
+            game = game.Id
         };
 
         db.Teams.Add(team);
@@ -199,7 +206,18 @@ public sealed class TeamMembershipTest
             return;
         }
 
+        var gameId = team.game;
         db.Teams.Remove(team);
         await db.SaveChangesAsync();
+
+        if (!await db.Teams.AnyAsync(existingTeam => existingTeam.game == gameId))
+        {
+            var game = await db.Games.FindAsync(gameId);
+            if (game is not null)
+            {
+                db.Games.Remove(game);
+                await db.SaveChangesAsync();
+            }
+        }
     }
 }

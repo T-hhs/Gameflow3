@@ -11,9 +11,13 @@ public static class GetGameHandler
     {
         var game = await db.Games
             .Where(game => game.Id == id)
+            .Select(game => new GameResponse(
+                game.Id,
+                game.MaxAantalTeams,
+                game.MaxTeamgrootte))
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
-        return game is null ? TypedResults.NotFound() : TypedResults.Ok("Game Exists");
+        return game is null ? TypedResults.NotFound() : TypedResults.Ok(game);
     }
 }

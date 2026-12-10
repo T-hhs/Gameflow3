@@ -6,6 +6,30 @@ const velden = [
     { id: "teamnaam", boodschap: "Vul hier de teamnaam in." },
     { id: "groepscode", boodschap: "Vul een geldige groepscode in." },
 ];
+
+async function leesBackendMelding(response) {
+    const tekst = await response.text();
+    if (!tekst) {
+        return "";
+    }
+
+    try {
+        const data = JSON.parse(tekst);
+        if (typeof data === "string") {
+            return data;
+        }
+        if (typeof data.detail === "string") {
+            return data.detail;
+        }
+    } catch {
+        if (tekst.length < 300) {
+            return tekst;
+        }
+    }
+
+    return "";
+}
+
 function valideerVeld(veld) {
     const input = document.querySelector(`#${veld.id}`);
     const foutmelding = document.querySelector(`#${veld.id}-error`);
@@ -62,7 +86,8 @@ form.addEventListener("submit", async (event) => {
 
         if (response.status === 409) {
             feedback.textContent =
-                "Dit account is al aan een ander team gekoppeld.";
+                await leesBackendMelding(response) ||
+                "Deelnemen is niet mogelijk vanwege een conflict.";
             return;
         }
 

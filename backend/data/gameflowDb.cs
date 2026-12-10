@@ -23,6 +23,17 @@ public class gameflowDb : IdentityDbContext<IdentityUser>
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<Serious_game>(entity =>
+        {
+            entity.Property(game => game.MaxAantalTeams)
+                .HasDefaultValue(int.MaxValue);
+            entity.Property(game => game.MaxTeamgrootte)
+                .HasDefaultValue(int.MaxValue);
+        });
+
+        modelBuilder.Entity<Team>()
+            .HasIndex(team => team.game);
+
         modelBuilder.Entity<TeamMembership>(entity =>
         {
             entity.HasKey(membership => new
