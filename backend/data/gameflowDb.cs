@@ -55,5 +55,23 @@ public class gameflowDb : IdentityDbContext<IdentityUser>
                 .HasForeignKey(membership => membership.IdentityUserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
+        modelBuilder.Entity<Ronde>(entity =>
+        {
+            entity.HasKey(ronde => ronde.Id);
+
+            entity.HasOne(ronde => ronde.Game)
+                .WithMany(game => game.Rondes)
+                .HasForeignKey(ronde => ronde.GameId)
+                .OnDelete(DeleteBehavior.Cascade);
+            
+            entity.HasIndex(ronde => new
+            {
+                ronde.GameId,
+                ronde.RondeNummer
+            }).IsUnique();
+        });
     }
+
+    public DbSet<Ronde> Rondes => Set<Ronde>();
 }

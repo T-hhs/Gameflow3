@@ -5,6 +5,7 @@ using System.Threading.RateLimiting;
 
 using backend.data;
 using backend.features.auth;
+using backend.features.ronde.createRonde;
 
 var builder = WebApplication.CreateBuilder(args);
 var isTestingEnvironment = builder.Environment.IsEnvironment("Testing");
@@ -227,5 +228,7 @@ app.MapAllKpiEndpoints();
 app.MapRegisterEndpoint();
 app.MapLoginEndpoint();
 app.MapRoleManagementEndpoints();
+
+app.MapCreateRondeEndpoint();
 
 app.Run();

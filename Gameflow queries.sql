@@ -22,7 +22,6 @@ ON S.supermarktnr = B.supermarktnr
 GROUP BY T.groepscode, T.teamnaam; */
 
 USE Gameflow3;
-GO
 
-SELECT UserName FROM AspNetUsers;
-SELECT * FROM AspNetRoles;
+SELECT *
+FROM AspNetUsers;
