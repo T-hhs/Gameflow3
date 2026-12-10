@@ -15,6 +15,8 @@ public class gameflowDb : IdentityDbContext<IdentityUser>
 
     public DbSet<Supermarkt> Supermarkt => Set<Supermarkt>();
 
+    public DbSet<KPI> Kpis => Set<KPI>();
+
     public DbSet<TeamMembership> TeamMemberships => Set<TeamMembership>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
