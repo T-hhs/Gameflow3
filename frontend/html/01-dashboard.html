@@ -7,6 +7,8 @@
     <title>GameFlow | Dashboard</title>
 
     <link rel="stylesheet" href="../css/andio.css">
+    <script src="../js/api-config.js" defer></script>
+    <script src="../js/dashboard.js" defer></script>
 </head>
 
 <body>
@@ -49,12 +51,14 @@
                     </p>
 
                     <div class="overzicht-gegevens">
-                        <span class="overzicht-label">Team 1</span>
+                        <span class="overzicht-label" id="dashboard-team-name">Team laden...</span>
                         <span>Huidig seizoen: Lente</span>
                     </div>
                 </div>
 
             </section>
+            <p id="dashboard-feedback" class="overzicht-opmerking"
+                role="status" aria-live="polite" hidden></p>
 
             <!-- Managementstatusoverzicht -->
             <section class="overzicht-onderdeel">

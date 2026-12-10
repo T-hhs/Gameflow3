@@ -1,5 +1,5 @@
 window.gameflowApi = {
-    baseUrl: "http://localhost:5240",
+    baseUrl: `http://${window.location.hostname}:5240`,
 
     endpoint(path) {
         return `${this.baseUrl}${path}`;

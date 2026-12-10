@@ -66,9 +66,20 @@ form.addEventListener("submit", async (event) => {
             return;
         }
 
-        if (!response.ok) {
+        if (response.status === 401) {
             feedback.textContent =
-                "Deelnemen is niet gelukt.";
+                "Je sessie is verlopen. Log opnieuw in en probeer het nog eens.";
+            return;
+        }
+
+        if (response.status === 403) {
+            feedback.textContent =
+                "Je account heeft geen toestemming om aan een team deel te nemen.";
+            return;
+        }
+
+        if (!response.ok) {
+            feedback.textContent = `Deelnemen is niet gelukt (HTTP ${response.status}).`;
             return;
         }
 

@@ -21,6 +21,11 @@ public sealed class TeamMembershipTest
             var response = await JoinTeamAsync(client, team);
 
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+
+            var currentTeamResponse = await client.GetAsync("/team/me");
+            Assert.Equal(
+                HttpStatusCode.Unauthorized,
+                currentTeamResponse.StatusCode);
         }
         finally
         {
@@ -110,17 +115,60 @@ public sealed class TeamMembershipTest
         }
     }
 
+    [Fact]
+    public async Task TeamUserCanRetrieveTheirLinkedTeam()
+    {
+        using var factory = new TestApiFactory();
+        using var client = factory.CreateClient();
+        var userName = TestApiFactory.NewUserName();
+        const string password = "T3st!Passw0rd-2026";
+        var team = await CreateTeamAsync(factory, "Team 1", "groep-1", game: 7);
+
+        await factory.CreateUserAsync("Team", userName, password);
+
+        try
+        {
+            var loginResponse = await client.PostAsJsonAsync("/login", new
+            {
+                Gebruikersnaam = userName,
+                Wachtwoord = password
+            });
+            Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+            var unlinkedResponse = await client.GetAsync("/team/me");
+            Assert.Equal(HttpStatusCode.NotFound, unlinkedResponse.StatusCode);
+
+            var joinResponse = await JoinTeamAsync(client, team);
+            Assert.Equal(HttpStatusCode.OK, joinResponse.StatusCode);
+
+            var response = await client.GetAsync("/team/me");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var linkedTeam = await response.Content.ReadFromJsonAsync<GetMyTeamResponse>();
+            Assert.NotNull(linkedTeam);
+            Assert.Equal(team.Teamnaam, linkedTeam.Teamnaam);
+            Assert.Equal(team.game, linkedTeam.Game);
+        }
+        finally
+        {
+            await factory.DeleteUserByNameAsync(userName);
+            await DeleteTeamAsync(factory, team.Id);
+        }
+    }
+
     private static async Task<Team> CreateTeamAsync(
         TestApiFactory factory,
         string teamName = "Test team",
-        string groupCode = "test-group")
+        string groupCode = "test-group",
+        int game = 0)
     {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<gameflowDb>();
         var team = new Team
         {
             Teamnaam = teamName,
-            Groepscode = groupCode
+            Groepscode = groupCode,
+            game = game
         };
 
         db.Teams.Add(team);
