@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using backend.data;
 
-namespace PortfolioBackend.Features.Blogs.GetBlog;
+
 
 public static class GetKpiHandler
 {
@@ -11,7 +11,7 @@ public static class GetKpiHandler
     {
         var kpi = await db.Kpis
             .Where(kpi => kpi.Id == id)
-            .Select(kpi => new GetKpiResponse(kpi.Id, kpi.Naam))
+            .Select(kpi => new GetKpiResponse(kpi.Id, kpi.Naam, kpi.Waarde))
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
