@@ -6,8 +6,6 @@ public static class CreateTeamHandler
     public static async Task<IResult> CreateTeamHandle(
         CreateTeamRequest request, gameflowDb db, CancellationToken cancellationToken)
     {
-        var team = new Team { Groepscode = request.Groepscode, Teamnaam = request.Teamnaam};
-
         var game = await db.Games
             .FirstOrDefaultAsync(game => game.Id == request.game, cancellationToken);
 
@@ -15,6 +13,13 @@ public static class CreateTeamHandler
         {
             return TypedResults.BadRequest("No such game found");
         }
+
+        var team = new Team
+        {
+            Groepscode = request.Groepscode,
+            Teamnaam = request.Teamnaam,
+            game = game.Id
+        };
         
         db.Teams.Add(team);
         await db.SaveChangesAsync(cancellationToken);

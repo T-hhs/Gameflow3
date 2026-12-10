@@ -1,7 +1,7 @@
 const form = document.getElementById("login-form");
 const feedback = document.getElementById("login-feedback");
 
-const apiBaseUrl = "http://localhost:5240";
+const apiBaseUrl = window.gameflowApi.baseUrl;
 
 async function checkLoginStatus() {
     try {
@@ -49,6 +49,9 @@ form.addEventListener("submit", async (event) => {
 
         const result = await response.json();
         feedback.textContent = result.message;
+        window.setTimeout(() => {
+            window.location.href = "01-dashboard.html";
+        }, 300);
     } catch (error) {
         feedback.textContent =
             "Kan geen verbinding maken met de server.";

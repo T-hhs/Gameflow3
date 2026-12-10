@@ -9,6 +9,6 @@ public static class TeamLoginEndpoint
     {
         return routeGroupBuilder.MapPost("/login", TeamLoginHandler.TeamLoginHandle)
             .WithName("TeamLogin")
-            .AllowAnonymous();
+            .RequireAuthorization("TeamMemberPolicy");
     }
 }

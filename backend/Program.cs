@@ -71,6 +71,8 @@ builder.Services.AddAuthorization(options =>
         policy.RequireRole("Admin", "Spelleider"));
     options.AddPolicy("TeamPolicy", policy =>
         policy.RequireRole("Admin", "Spelleider", "Team"));
+    options.AddPolicy("TeamMemberPolicy", policy =>
+        policy.RequireRole("Team"));
 });
 
 builder.Services.AddCors(options =>
@@ -230,6 +232,8 @@ app.MapRoleManagementEndpoints();
 
 app.Run();
 
+//Het is nodig voor de tests. 
+//Het maakt deze klasse publiek en uitbreidbaar zodat het naar de tests verwezen kan worden.
 public partial class Program
 {
 }

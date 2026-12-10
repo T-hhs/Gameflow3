@@ -115,7 +115,3 @@ INSERT INTO Serious_game VALUES
 ('SG2', 2),
 ('SG3', 3);
 
-INSERT INTO Event VALUES
-(),
-(),
-();
