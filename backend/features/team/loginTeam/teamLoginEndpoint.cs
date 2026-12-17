@@ -1,8 +1,3 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Routing;
-
-
-
 public static class TeamLoginEndpoint
 {
     public static RouteHandlerBuilder MapTeamLoginEndpoint(this RouteGroupBuilder routeGroupBuilder)

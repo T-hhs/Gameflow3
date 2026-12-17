@@ -1,6 +1,3 @@
-
-
-
 public sealed class Supermarkt
 {
     public int Id  {get; set;}

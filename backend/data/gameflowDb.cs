@@ -25,6 +25,17 @@ public class gameflowDb : IdentityDbContext<IdentityUser>
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<Serious_game>(entity =>
+        {
+            entity.Property(game => game.MaxAantalTeams)
+                .HasDefaultValue(int.MaxValue);
+            entity.Property(game => game.MaxTeamgrootte)
+                .HasDefaultValue(int.MaxValue);
+        });
+
+        modelBuilder.Entity<Team>()
+            .HasIndex(team => team.game);
+
         modelBuilder.Entity<TeamMembership>(entity =>
         {
             entity.HasKey(membership => new
@@ -46,5 +57,23 @@ public class gameflowDb : IdentityDbContext<IdentityUser>
                 .HasForeignKey(membership => membership.IdentityUserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
+        modelBuilder.Entity<Ronde>(entity =>
+        {
+            entity.HasKey(ronde => ronde.Id);
+
+            entity.HasOne(ronde => ronde.Game)
+                .WithMany(game => game.Rondes)
+                .HasForeignKey(ronde => ronde.GameId)
+                .OnDelete(DeleteBehavior.Cascade);
+            
+            entity.HasIndex(ronde => new
+            {
+                ronde.GameId,
+                ronde.RondeNummer
+            }).IsUnique();
+        });
     }
+
+    public DbSet<Ronde> Rondes => Set<Ronde>();
 }

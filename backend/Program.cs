@@ -1,12 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.OpenApi;
 using System.Threading.RateLimiting;
 
 using backend.data;
 using backend.features.auth;
+using backend.features.ronde.createRonde;
+using backend.features.ronde.startRonde;
+using backend.features.ronde.endRonde;
+using backend.features.ronde.getActiveRonde;
 
 var builder = WebApplication.CreateBuilder(args);
 var isTestingEnvironment = builder.Environment.IsEnvironment("Testing");
@@ -231,10 +233,9 @@ app.MapRegisterEndpoint();
 app.MapLoginEndpoint();
 app.MapRoleManagementEndpoints();
 
-app.Run();
+app.MapCreateRondeEndpoint();
+app.MapStartRondeEndpoint();
+app.MapEndRondeEndpoint();
+app.MapGetActiveRondeEndpoint();
 
-//Het is nodig voor de tests. 
-//Het maakt deze klasse publiek en uitbreidbaar zodat het naar de tests verwezen kan worden.
-public partial class Program
-{
-}
+app.Run();

@@ -1,0 +1,113 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #202421;
+    background: #f4f6f2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.pagina {
+    width: min(760px, calc(100% - 32px));
+    margin: 36px auto;
+}
+
+.pagina-kop {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.pagina-kop h1,
+.pagina-kop p {
+    margin: 0 0 8px;
+}
+
+.pagina-kop a {
+    color: #10643f;
+    font-weight: 700;
+}
+
+.bovenlabel {
+    color: #168253;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.paneel {
+    margin: 18px 0;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #d8e1d9;
+    border-radius: 16px;
+}
+
+.paneel h2 {
+    margin-top: 0;
+}
+
+form {
+    display: grid;
+    gap: 10px;
+}
+
+label {
+    margin-top: 8px;
+    font-weight: 700;
+}
+
+input {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid #aebbb0;
+    border-radius: 8px;
+    font: inherit;
+}
+
+button {
+    width: fit-content;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: #168253;
+    color: #fff;
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.feedback {
+    min-height: 1.5em;
+    font-weight: 650;
+}
+
+#teams-lijst {
+    padding-left: 20px;
+}
+
+@media (max-width: 560px) {
+    .pagina-kop {
+        flex-direction: column;
+    }
+
+    .paneel {
+        padding: 18px;
+    }
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spelleider | Spel instellen</title>
+    <link rel="stylesheet" href="../css/spelleider.css">
+    <script src="../js/api-config.js" defer></script>
+    <script src="../js/spelleider.js" defer></script>
+</head>
+<body>
+    <main class="pagina">
+        <header class="pagina-kop">
+            <div>
+                <p class="bovenlabel">GAMEFLOW BEHEER</p>
+                <h1>Spel instellen</h1>
+                <p>Stel de teamlimieten voor een nieuw spel in.</p>
+            </div>
+            <a href="MainScreen.html">Terug naar start</a>
+        </header>
+
+        <p id="pagina-feedback" class="feedback" role="status"
+            aria-live="polite"></p>
+
+        <section class="paneel">
+            <h2>Limieten voor een nieuw spel</h2>
+            <form id="game-form">
+                <label for="max-teams">Maximumaantal teams</label>
+                <input id="max-teams" name="max-teams" type="number"
+                    min="1" step="1" required>
+
+                <label for="max-teamgrootte">
+                    Maximumaantal deelnemers per team
+                </label>
+                <input id="max-teamgrootte" name="max-teamgrootte"
+                    type="number" min="2" step="1" required>
+
+                <button type="submit">Spel aanmaken</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

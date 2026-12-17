@@ -2,7 +2,7 @@
 
 
 ## Wat zit erin?
-Dit is één zelfstandig HTML-bestand met ingebouwde CSS en JavaScript. Het bevat:
+De frontend gebruikt HTML, CSS en JavaScript en bevat:
 - Startscenario's voor vier teams
 - Doelen kiezen (precies drie) en strategie selecteren
 - Event, drie voorbeeld-KPI's en een actie kiezen
@@ -17,8 +17,8 @@ Dit is een front-enddemonstratie, geen volledige GameFlow-game. De getoonde scen
 De backend kan de eerste Admin-account eenmalig aanmaken met configuratie. Gebruik lokaal .NET User Secrets (vul zelf een gebruikersnaam en sterk wachtwoord in):
 
 ```powershell
-dotnet user-secrets set "AdminBootstrap:UserName" "<gebruikersnaam>" --project backend\backend.csproj
-dotnet user-secrets set "AdminBootstrap:Password" "<sterk-wachtwoord>" --project backend\backend.csproj
+dotnet user-secrets set "AdminBootstrap:Gebruikersnaam" "<gebruikersnaam>" --project backend\backend.csproj
+dotnet user-secrets set "AdminBootstrap:Wachtwoord" "<sterk-wachtwoord>" --project backend\backend.csproj
 ```
 
 Na de eerste succesvolle start kan deze bootstrapconfiguratie worden verwijderd. De aangemaakte Admin blijft in de database bestaan. Nieuwe Team-accounts kunnen alleen Team worden; een Admin kan een bestaande gebruiker via `POST /admin/users/{userName}/spelleider` de rol Spelleider geven. De gebruiker moet opnieuw inloggen voordat de nieuwe rol in de Identity-cookie beschikbaar is.
@@ -37,7 +37,7 @@ Voor de database van ons project gebruiken we SQL Server. In de database voegen 
 'Spelleider' heeft de volgende functies:
 -Dezelfde functies als 'Team'.
 -Spellen en supermarkten aanmaken.
--Het aantal groepen en groepsgrootte instellen.
+-Per spel het maximumaantal teams en het maximumaantal deelnemers per team instellen. Een team moet minimaal twee deelnemers kunnen bevatten; de backend bewaakt de ingestelde limieten.
 
 'Admin' heeft de deze functies:
 -Dezelfde functies als 'Spelleider'.

@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Routing;
-
 namespace PortfolioBackend.Features.Blogs.GetBlog;
 
 public static class GetGameEndpoint
