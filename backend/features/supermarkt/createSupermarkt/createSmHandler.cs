@@ -15,9 +15,16 @@ public static class CreateSmHandler
         {
             return TypedResults.BadRequest("No such team found");
         }
+
         
         db.Supermarkt.Add(supermarkt);
         await db.SaveChangesAsync(cancellationToken);
+
+        var scenario = request.scenario;
+
+        SmStartscenario.SmStartscenarioHandle(
+            scenario, supermarkt, db, cancellationToken
+        );
 
         var response = new CreateSmResponse(supermarkt.Id, supermarkt.Naam);
         
