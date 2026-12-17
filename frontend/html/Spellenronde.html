@@ -469,6 +469,30 @@
                 <span class="label rondeLabel">Ronde 1 / 4</span>
             </div>
 
+            <section class="paneel" id="actieveRonde">
+                <h3>Actieve spelronde</h3>
+
+                <p id="rondeMelding" role="status" aria-live="polite">
+                    Actieve ronde laden...
+                </p>
+
+                <p>Rondenummer:
+                    <strong id="actiefRondeNummer">-</strong>
+                </p>
+
+                <p>Seizoen:
+                    <strong id="actiefSeizoen">-</strong>
+                </p>
+
+                <p>Status:
+                    <strong id="actiefStatus">-</strong>
+                </p>
+
+                <p>Tijdsduur:
+                    <strong id="actiefTijdsduur">-</strong> minuten
+                </p>
+            </section>
+
             <div class="ronderaster">
 
                 <section class="paneel">
@@ -662,6 +686,7 @@
 </div>
 
 <script src="../js/script.js"></script>
+<script src="../js/getActiveRonde.js"></script>
 
 </body>
 </html>

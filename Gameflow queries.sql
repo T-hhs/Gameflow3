@@ -21,8 +21,13 @@ JOIN Bepaling B
 ON S.supermarktnr = B.supermarktnr
 GROUP BY T.groepscode, T.teamnaam; */
 
-USE Gameflow3;
+USE Gameflow3_Test;
+GO
 
-SELECT Id, Status, StartTijd, EindTijd
-FROM Rondes
-WHERE Id = 1;
+SELECT name
+FROM sys.tables
+WHERE name = 'Rondes';
+
+SELECT MigrationId
+FROM __EFMigrationsHistory
+ORDER BY MigrationId;
