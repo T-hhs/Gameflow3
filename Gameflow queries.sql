@@ -23,13 +23,6 @@ GROUP BY T.groepscode, T.teamnaam; */
 
 USE Gameflow3;
 
-SELECT
-    U.UserName,
-    R.Name AS Rol
-FROM AspNetUsers U
-JOIN AspNetUserRoles UR ON U.Id = UR.UserId
-JOIN AspNetRoles R ON UR.RoleId = R.Id
-WHERE U.UserName IN (
-    'admin@test.nl',
-    'spelleider@test.nl'
-);
+SELECT Id, Status, StartTijd, EindTijd
+FROM Rondes
+WHERE Id = 1;

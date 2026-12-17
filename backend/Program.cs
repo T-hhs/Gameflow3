@@ -7,6 +7,8 @@ using backend.data;
 using backend.features.auth;
 using backend.features.ronde.createRonde;
 using backend.features.ronde.startRonde;
+using backend.features.ronde.endRonde;
+using backend.features.ronde.getActiveRonde;
 
 var builder = WebApplication.CreateBuilder(args);
 var isTestingEnvironment = builder.Environment.IsEnvironment("Testing");
@@ -232,5 +234,7 @@ app.MapRoleManagementEndpoints();
 
 app.MapCreateRondeEndpoint();
 app.MapStartRondeEndpoint();
+app.MapEndRondeEndpoint();
+app.MapGetActiveRondeEndpoint();
 
 app.Run();
