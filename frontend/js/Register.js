@@ -1,65 +1,127 @@
 const form = document.getElementById("register-form");
-const naam = document.getElementById("naam");
-const email = document.getElementById("email");
-const wachtwoord = document.getElementById("wachtwoord");
-const herhaalWachtwoord = document.getElementById("herhaal-wachtwoord");
-const feedback = document.getElementById("feedback");
+const feedback = document.getElementById("register-feedback");
+const gebruikersnaamInput = document.getElementById("naam");
+const wachtwoordInput = document.getElementById("wachtwoord");
+const bevestigingInput = document.getElementById("wachtwoord-bevestiging");
+const submitButton = form.querySelector('button[type="submit"]');
 
-form.addEventListener("submit", (event) => {
-    event.preventDefault();
+const apiBaseUrl = window.gameflowApi.baseUrl;
 
-    const errors = {
-        naam: document.getElementById("naam-fout"),
-        email: document.getElementById("email-fout"),
-        wachtwoord: document.getElementById("wachtwoord-fout"),
-        herhaalWachtwoord: document.getElementById("herhaalwachtwoord-fout")
+function vertaalIdentityFout(code) {
+    const vertalingen = {
+        DuplicateUserName: "Deze gebruikersnaam bestaat al.",
+        PasswordTooShort: "Het wachtwoord is te kort.",
+        PasswordRequiresDigit: "Het wachtwoord moet minimaal één cijfer bevatten.",
+        PasswordRequiresUpper: "Het wachtwoord moet minimaal één hoofdletter bevatten.",
+        PasswordRequiresLower: "Het wachtwoord moet minimaal één kleine letter bevatten.",
+        PasswordRequiresNonAlphanumeric:
+            "Het wachtwoord moet minimaal één speciaal teken bevatten.",
+        InvalidUserName: "Deze gebruikersnaam is ongeldig."
     };
 
-    Object.values(errors).forEach((error) => {
-        error.textContent = "";
-    });
-    feedback.textContent = "";
+    return vertalingen[code] ?? "Registratie is niet gelukt.";
+}
 
-    let geldig = true;
-
-    if (naam.value.trim() === "") {
-        errors.naam.textContent = "Vul je naam in.";
-        geldig = false;
+function leesBackendFouten(status, tekst) {
+    if (status === 429) {
+        return "Te veel registratiepogingen. Probeer het later opnieuw.";
     }
 
-    if (!email.validity.valid) {
-        errors.email.textContent = "Vul een geldig e-mailadres in.";
-        geldig = false;
+    if (!tekst) {
+        return "Registratie is niet gelukt.";
     }
 
-    if (wachtwoord.value.length < 8) {
-        errors.wachtwoord.textContent = "Gebruik minimaal 8 tekens.";
-        geldig = false;
-    } else if (!/[A-Z]/.test(wachtwoord.value)) {
-        errors.wachtwoord.textContent = "Gebruik minstens één hoofdletter.";
-        geldig = false;
-    } else if (!/[a-z]/.test(wachtwoord.value)) {
-        errors.wachtwoord.textContent = "Gebruik minstens één kleine letter.";
-        geldig = false;
-    } else if (!/[0-9]/.test(wachtwoord.value)) {
-        errors.wachtwoord.textContent = "Gebruik minstens één cijfer.";
-        geldig = false;
-    } else if (!/[!@#$%^&*()_+\[\]{}|;:,.<>?]/.test(wachtwoord.value)) {
-        errors.wachtwoord.textContent = "Gebruik minstens één speciaal teken.";
-        geldig = false;
+    try {
+        const data = JSON.parse(tekst);
+        if (Array.isArray(data)) {
+            return data
+                .map((fout) => vertaalIdentityFout(fout.code))
+                .filter((fout, index, fouten) => fouten.indexOf(fout) === index)
+                .join(" ");
+        }
+
+        if (typeof data.detail === "string") {
+            return data.detail;
+        }
+    } catch {
+        if (typeof tekst === "string" && tekst.length < 300) {
+            return tekst;
+        }
     }
 
-    if (herhaalWachtwoord.value === "") {
-        errors.herhaalWachtwoord.textContent = "Herhaal je wachtwoord.";
-        geldig = false;
-    } else if (herhaalWachtwoord.value !== wachtwoord.value) {
-        errors.herhaalWachtwoord.textContent = "De wachtwoorden zijn niet hetzelfde.";
-        geldig = false;
-    }
+    return "Registratie is niet gelukt.";
+}
 
-    if (!geldig) {
+bevestigingInput.addEventListener("input", () => {
+    bevestigingInput.setCustomValidity(
+        bevestigingInput.value === wachtwoordInput.value
+            ? ""
+            : "De wachtwoorden komen niet overeen."
+    );
+});
+
+wachtwoordInput.addEventListener("input", () => {
+    if (bevestigingInput.value) {
+        bevestigingInput.setCustomValidity(
+            bevestigingInput.value === wachtwoordInput.value
+                ? ""
+                : "De wachtwoorden komen niet overeen."
+        );
+    }
+});
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!form.checkValidity()) {
+        form.reportValidity();
         return;
     }
 
-    feedback.textContent = "Je gegevens zijn gecontroleerd. Accountregistratie is nog niet gekoppeld aan een server.";
+    const gebruikersnaam = gebruikersnaamInput.value.trim();
+    const wachtwoord = wachtwoordInput.value;
+
+    if (!gebruikersnaam) {
+        feedback.textContent = "Vul een gebruikersnaam in.";
+        gebruikersnaamInput.focus();
+        return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Registreren...";
+    feedback.textContent = "";
+
+    try {
+        const response = await fetch(`${apiBaseUrl}/register`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "include",
+            body: JSON.stringify({
+                Gebruikersnaam: gebruikersnaam,
+                Wachtwoord: wachtwoord
+            })
+        });
+
+        const tekst = await response.text();
+
+        if (!response.ok) {
+            feedback.textContent = leesBackendFouten(response.status, tekst);
+            return;
+        }
+
+        feedback.textContent =
+            "Je account is aangemaakt. Je kunt nu inloggen.";
+        form.reset();
+        window.setTimeout(() => {
+            window.location.href = "LogIn.html";
+        }, 900);
+    } catch {
+        feedback.textContent =
+            "Kan geen verbinding maken met de server.";
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Registreren";
+    }
 });
