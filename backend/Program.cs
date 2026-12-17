@@ -225,6 +225,7 @@ app.MapAllTeamEndpoints();
 app.MapAllGameEndpoints();
 app.MapAllSmEndpoints();
 app.MapAllKpiEndpoints();
+app.MapAllDoelEndpoints();
 
 app.MapRegisterEndpoint();
 app.MapLoginEndpoint();
