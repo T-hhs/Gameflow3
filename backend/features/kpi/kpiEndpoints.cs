@@ -10,6 +10,7 @@ public static class KpiEndpoints
 
         kpiGroup.MapGetKpiEndpoint();
         kpiGroup.MapCreateKpiEndpoint();
+        kpiGroup.MapGetKpiSmEndpoint();
 
         return kpiGroup;
     }

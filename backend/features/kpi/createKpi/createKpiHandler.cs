@@ -19,7 +19,7 @@ public static class CreateKpiHandler
         db.Kpis.Add(kpi);
         await db.SaveChangesAsync(cancellationToken);
 
-        var response = new CreateSmResponse(kpi.Id, kpi.Naam);
+        var response = new CreateKpiResponse(kpi.Id, kpi.Naam, kpi.Waarde);
         
         return TypedResults.CreatedAtRoute(
             response,
