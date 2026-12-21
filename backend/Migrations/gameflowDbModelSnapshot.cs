@@ -17,7 +17,7 @@ namespace backend.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -71,6 +71,30 @@ namespace backend.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Kpis");
+                });
+
+            modelBuilder.Entity("Keuze", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Beschrijving")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Kosten")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Naam")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Keuzes");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -393,6 +417,37 @@ namespace backend.Migrations
                     b.ToTable("Teams");
                 });
 
+            modelBuilder.Entity("TeamKeuze", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("GemaaktOp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("KeuzeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RondeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KeuzeId");
+
+                    b.HasIndex("RondeId");
+
+                    b.HasIndex("TeamId");
+
+                    b.ToTable("TeamKeuzes");
+                });
+
             modelBuilder.Entity("backend.model.TeamMembership", b =>
                 {
                     b.Property<int>("TeamId")
@@ -469,6 +524,33 @@ namespace backend.Migrations
                         .IsRequired();
 
                     b.Navigation("Game");
+                });
+
+            modelBuilder.Entity("TeamKeuze", b =>
+                {
+                    b.HasOne("Keuze", "Keuze")
+                        .WithMany()
+                        .HasForeignKey("KeuzeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ronde", "Ronde")
+                        .WithMany()
+                        .HasForeignKey("RondeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Team", "Team")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Keuze");
+
+                    b.Navigation("Ronde");
+
+                    b.Navigation("Team");
                 });
 
             modelBuilder.Entity("backend.model.TeamMembership", b =>

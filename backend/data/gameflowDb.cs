@@ -21,6 +21,10 @@ public class gameflowDb : IdentityDbContext<IdentityUser>
 
     public DbSet<TeamMembership> TeamMemberships => Set<TeamMembership>();
 
+    public DbSet<Keuze> Keuzes => Set<Keuze>();
+
+    public DbSet<TeamKeuze> TeamKeuzes => Set<TeamKeuze>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -72,6 +76,26 @@ public class gameflowDb : IdentityDbContext<IdentityUser>
                 ronde.GameId,
                 ronde.RondeNummer
             }).IsUnique();
+        });
+
+        modelBuilder.Entity<TeamKeuze>(entity =>
+        {
+            entity.HasKey(tk => tk.Id);
+
+            entity.HasOne(tk => tk.Team)
+            .WithMany()
+            .HasForeignKey(tk => tk.TeamId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(tk => tk.Ronde)
+            .WithMany()
+            .HasForeignKey(tk => tk.RondeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(tk => tk.Keuze)
+            .WithMany()
+            .HasForeignKey(tk => tk.KeuzeId)
+            .OnDelete(DeleteBehavior.Restrict);
         });
     }
 
