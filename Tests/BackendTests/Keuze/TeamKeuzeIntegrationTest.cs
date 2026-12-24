@@ -6,312 +6,111 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace BackendTests
+namespace BackendTests;
+
+public sealed class TeamKeuzeIntegrationTest
 {
-    public sealed class TeamKeuzeIntegrationTest
+    private const string Wachtwoord = "T3st!Passw0rd-2026";
+
+    [Fact]
+    public async Task TeamKanKeuzeMakenTijdensActieveRonde()
     {
-        [Fact]
-        public async Task TeamKanKeuzeMakenTijdensActieveRonde()
+        using var factory = new TestApiFactory();
+        using var client = factory.CreateClient();
+
+        var gebruiker = TestApiFactory.NewUserName();
+        await factory.CreateUserAsync("Team", gebruiker, Wachtwoord);
+
+        var data = new TestData();
+
+        try
         {
-            using var factory = new TestApiFactory();
-            using var client = factory.CreateClient();
+            data = await MaakTestgegevensAsync(factory, gebruiker);
+            await LoginAsync(client, gebruiker);
 
-            var userName = TestApiFactory.NewUserName();
-            const string password = "T3st!Passw0rd-2026";
+            var response = await MaakKeuzeAsync(
+                client, data.RondeId, data.KeuzeIds[0]);
 
-            await factory.CreateUserAsync("Team", userName, password);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-            int gameId = 0;
-            int keuzeId = 0;
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<gameflowDb>();
 
-            try
-            {
-                // Testspel, team, ronde en keuze aanmaken
-                using (var scope = factory.Services.CreateScope())
-                {
-                    var db = scope.ServiceProvider
-                        .GetRequiredService<gameflowDb>();
+            var opgeslagen = await db.TeamKeuzes.AsNoTracking()
+                .SingleAsync(tk =>
+                    tk.TeamId == data.TeamId &&
+                    tk.RondeId == data.RondeId &&
+                    tk.KeuzeId == data.KeuzeIds[0]);
 
-                    var game = new Serious_game
-                    {
-                        MaxAantalTeams = 4,
-                        MaxTeamgrootte = 6
-                    };
-
-                    db.Games.Add(game);
-                    await db.SaveChangesAsync();
-
-                    gameId = game.Id;
-
-                    var team = new Team
-                    {
-                        Teamnaam = "Testteam",
-                        Groepscode = $"groep-{Guid.NewGuid():N}",
-                        game = gameId
-                    };
-
-                    db.Teams.Add(team);
-
-                    var ronde = new Ronde
-                    {
-                        GameId = gameId,
-                        RondeNummer = 1,
-                        Seizoen = "Zomer",
-                        Tijdsduur = 30,
-                        Status = "Actief",
-                        StartTijd = DateTime.UtcNow
-                    };
-
-                    db.Rondes.Add(ronde);
-
-                    var keuze = new Keuze
-                    {
-                        Naam = "Extra personeel",
-                        Beschrijving = "Extra medewerkers aannemen",
-                        Kosten = 500
-                    };
-
-                    db.Keuzes.Add(keuze);
-                    await db.SaveChangesAsync();
-
-                    keuzeId = keuze.Id;
-
-                    // TeamMembership koppelen aan gebruiker
-                    var userManager = scope.ServiceProvider
-                        .GetRequiredService<
-                            Microsoft.AspNetCore.Identity.UserManager<
-                                Microsoft.AspNetCore.Identity.IdentityUser>>();
-
-                    var user = await userManager.FindByNameAsync(userName);
-                    Assert.NotNull(user);
-
-                    db.TeamMemberships.Add(new backend.model.TeamMembership
-                    {
-                        TeamId = team.Id,
-                        IdentityUserId = user.Id
-                    });
-
-                    await db.SaveChangesAsync();
-
-                    // Inloggen
-                    var loginResponse = await client.PostAsJsonAsync("/login", new
-                    {
-                        Gebruikersnaam = userName,
-                        Wachtwoord = password
-                    });
-
-                    Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
-
-                    // Keuze maken
-                    var response = await client.PostAsJsonAsync(
-                        "/teamkeuze/create",
-                        new
-                        {
-                            RondeId = ronde.Id,
-                            KeuzeId = keuze.Id
-                        });
-
-                    Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-
-                    // Controleren of de keuze opgeslagen is
-                    var opgeslagenKeuze = await db.TeamKeuzes
-                        .AsNoTracking()
-                        .SingleAsync(tk =>
-                            tk.TeamId == team.Id &&
-                            tk.RondeId == ronde.Id &&
-                            tk.KeuzeId == keuze.Id);
-
-                    Assert.NotNull(opgeslagenKeuze);
-                }
-            }
-            finally
-            {
-                await DeleteTestDataAsync(factory, gameId, keuzeId);
-                await factory.DeleteUserByNameAsync(userName);
-                // Testgegevens opruimen
-                // Game, ronde, team, keuze en TeamKeuze moeten in de juiste FK-volgorde verwijderd worden.
-            }
+            Assert.NotNull(opgeslagen);
         }
-
-        [Fact]
-        public async Task TeamKanGeenKeuzeMakenTijdensAfgelopenRonde()
+        finally
         {
-            using var factory = new TestApiFactory();
-            using var client = factory.CreateClient();
-            
-            var userName = TestApiFactory.NewUserName();
-            const string password = "T3st!Passw0rd-2026";
-            
-            int gameId = 0;
-            int keuzeId = 0;
-            
-            await factory.CreateUserAsync("Team", userName, password);
-            
-            try
-            {
-                using var scope = factory.Services.CreateScope();
-                
-                var db = scope.ServiceProvider.GetRequiredService<gameflowDb>();
-                
-                // Testspel aanmaken
-                var game = new Serious_game
-                {
-                    MaxAantalTeams = 4,
-                    MaxTeamgrootte = 6
-                };
-                
-                db.Games.Add(game);
-                await db.SaveChangesAsync();
-                
-                gameId = game.Id;
-                
-                // Team aanmaken
-                var team = new Team
-                {
-                    Teamnaam = "Testteam",
-                    Groepscode = $"groep-{Guid.NewGuid():N}",
-                    game = gameId
-                };
-                
-                db.Teams.Add(team);
-                
-                // Afgesloten ronde aanmaken
-                var ronde = new Ronde
-                {
-                    GameId = gameId,
-                    RondeNummer = 1,
-                    Seizoen = "Zomer",
-                    Tijdsduur = 30,
-                    Status = "Afgesloten",
-                    StartTijd = DateTime.UtcNow.AddMinutes(-30),
-                    EindTijd = DateTime.UtcNow
-                };
-                
-                db.Rondes.Add(ronde);
-                
-                // Geldige keuze aanmaken
-                var keuze = new Keuze
-                {
-                    Naam = "Extra personeel",
-                    Beschrijving = "Extra medewerkers aannemen",
-                    Kosten = 500
-                };
-                
-                db.Keuzes.Add(keuze);
-                await db.SaveChangesAsync();
-                
-                keuzeId = keuze.Id;
-                
-                // Gebruiker aan team koppelen
-                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
-                
-                var user = await userManager.FindByNameAsync(userName);
-                Assert.NotNull(user);
-                
-                db.TeamMemberships.Add(new TeamMembership
-
-                {
-                    TeamId = team.Id,
-                    IdentityUserId = user.Id
-                });
-                
-                await db.SaveChangesAsync();
-                
-                // Inloggen
-                var loginResponse = await client.PostAsJsonAsync("/login", new
-                {
-                    Gebruikersnaam = userName,
-                    Wachtwoord = password
-                });
-                
-                Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
-                
-                // Probeer keuze te maken tijdens afgesloten ronde
-                var response = await client.PostAsJsonAsync("/teamkeuze/create", new
-                {
-                    RondeId = ronde.Id,
-                    KeuzeId = keuze.Id
-                });
-                
-                // Verwacht: keuze wordt geweigerd
-                Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-                
-                // Controleer dat niets is opgeslagen
-                var aantalKeuzes = await db.TeamKeuzes
-                .AsNoTracking()
-                .CountAsync(tk =>
-                tk.TeamId == team.Id &&
-                tk.RondeId == ronde.Id);
-                
-                Assert.Equal(0, aantalKeuzes);
-            }
-            
-            finally
-        {
-            await DeleteTestDataAsync(factory, gameId, keuzeId);
-            await factory.DeleteUserByNameAsync(userName);
+            await RuimOpAsync(factory, data, gebruiker);
         }
     }
-    [Fact] 
-    public async Task OngeautoriseerdeGebruikerKanGeenKeuzeMaken()
+
+    [Fact]
+    public async Task TeamKanGeenKeuzeMakenTijdensAfgelopenRonde()
+    {
+        using var factory = new TestApiFactory();
+        using var client = factory.CreateClient();
+
+        var gebruiker = TestApiFactory.NewUserName();
+        await factory.CreateUserAsync("Team", gebruiker, Wachtwoord);
+
+        var data = new TestData();
+
+        try
         {
-            using var factory = new TestApiFactory();
-            using var client = factory.CreateClient();
+            data = await MaakTestgegevensAsync(
+                factory, gebruiker, status: "Afgesloten");
 
-            var response = await client.PostAsJsonAsync(
-                "teamkeuze/create", 
-                new
-                {
-                    RondeId = 1,
-                    KeuzeId = 1
-                });
-            
-            Assert.Equal(
-                HttpStatusCode.Unauthorized,
-                response.StatusCode);
+            await LoginAsync(client, gebruiker);
+
+            var response = await MaakKeuzeAsync(
+                client, data.RondeId, data.KeuzeIds[0]);
+
+            Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+            Assert.Equal(0, await TelTeamKeuzesAsync(factory, data));
         }
+        finally
+        {
+            await RuimOpAsync(factory, data, gebruiker);
+        }
+    }
 
-    [Fact] 
+    [Fact]
+    public async Task OngeautoriseerdeGebruikerKanGeenKeuzeMaken()
+    {
+        using var factory = new TestApiFactory();
+        using var client = factory.CreateClient();
+
+        var response = await MaakKeuzeAsync(client, 1, 1);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
     public async Task AdminMagGeenTeamKeuzeMaken()
     {
         using var factory = new TestApiFactory();
         using var client = factory.CreateClient();
-            
-        var gebruikersnaam = TestApiFactory.NewUserName();
-        const string wachtwoord = "T3st!Passw0rd-2026";
-            
-        await factory.CreateUserAsync("Admin", gebruikersnaam, wachtwoord);
+
+        var gebruiker = TestApiFactory.NewUserName();
+        await factory.CreateUserAsync("Admin", gebruiker, Wachtwoord);
+
         try
         {
-            // Inloggen als Admin
-            var loginResponse = await client.PostAsJsonAsync(
-                "/login",
-                new
-                {
-                    Gebruikersnaam = gebruikersnaam,
-                    Wachtwoord = wachtwoord
-                });
-                    
-                Assert.Equal(
-                    HttpStatusCode.OK,
-                    loginResponse.StatusCode);
-                
-                // Proberen een teamkeuze te maken
-                var response = await client.PostAsJsonAsync(
-                    "/teamkeuze/create",
-                    new
-                    {
-                        RondeId = 1,
-                        KeuzeId = 1
-                    });
-                
-                Assert.Equal(
-                    HttpStatusCode.Forbidden,
-                    response.StatusCode);
-            }
+            await LoginAsync(client, gebruiker);
+
+            var response = await MaakKeuzeAsync(client, 1, 1);
+
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        }
         finally
         {
-            await factory.DeleteUserByNameAsync(gebruikersnaam);
+            await factory.DeleteUserByNameAsync(gebruiker);
         }
     }
 
@@ -320,142 +119,28 @@ namespace BackendTests
     {
         using var factory = new TestApiFactory();
         using var client = factory.CreateClient();
-        
-        var gebruikersnaam = TestApiFactory.NewUserName();
-        const string wachtwoord = "T3st!Passw0rd-2026";
-        
-        int gameId1 = 0;
-        int gameId2 = 0;
-        int keuzeId = 0;
-        
-        await factory.CreateUserAsync("Team", gebruikersnaam, wachtwoord);
-        
+
+        var gebruiker = TestApiFactory.NewUserName();
+        await factory.CreateUserAsync("Team", gebruiker, Wachtwoord);
+
+        var data = new TestData();
+
         try
         {
-            int teamId;
-            int rondeId;
-            
-            using (var scope = factory.Services.CreateScope())
-            {
-                var db = scope.ServiceProvider
-                .GetRequiredService<gameflowDb>();
-                
-                // Maak twee verschillende spellen aan
-                var game1 = new Serious_game
-                {
-                    MaxAantalTeams = 4,
-                    MaxTeamgrootte = 6
-                };
-                
-                var game2 = new Serious_game
-                {
-                    MaxAantalTeams = 4,
-                    MaxTeamgrootte = 6
-                };
+            data = await MaakTestgegevensAsync(
+                factory, gebruiker, anderSpel: true);
 
-                db.Games.AddRange(game1, game2);
-                await db.SaveChangesAsync();
+            await LoginAsync(client, gebruiker);
 
-                gameId1 = game1.Id;
-                gameId2 = game2.Id;
+            var response = await MaakKeuzeAsync(
+                client, data.RondeId, data.KeuzeIds[0]);
 
-                // Team hoort bij Game 1
-                var team = new Team
-                {
-                    Teamnaam = "Testteam",
-                    Groepscode = $"groep-{Guid.NewGuid():N}",
-                    game = gameId1
-                };
-
-                db.Teams.Add(team);
-
-                // Actieve ronde hoort bij Game 2
-                var ronde = new Ronde
-                {
-                    GameId = gameId2,
-                    RondeNummer = 1,
-                    Seizoen = "Zomer",
-                    Tijdsduur = 30,
-                    Status = "Actief",
-                    StartTijd = DateTime.UtcNow
-                };
-
-                db.Rondes.Add(ronde);
-
-                var keuze = new Keuze
-                {
-                    Naam = "Extra personeel",
-                    Beschrijving = "Extra medewerkers aannemen",
-                    Kosten = 500
-                };
-
-                db.Keuzes.Add(keuze);
-                await db.SaveChangesAsync();
-
-                teamId = team.Id;
-                rondeId = ronde.Id;
-                keuzeId = keuze.Id;
-
-                // Gebruiker koppelen aan Team 1
-                var userManager = scope.ServiceProvider
-                    .GetRequiredService<UserManager<IdentityUser>>();
-
-                var user = await userManager.FindByNameAsync(gebruikersnaam);
-                Assert.NotNull(user);
-
-                db.TeamMemberships.Add(new TeamMembership
-                {
-                    TeamId = teamId,
-                    IdentityUserId = user.Id
-                });
-
-                await db.SaveChangesAsync();
-            }
-
-            // Inloggen als Team-gebruiker
-            var loginResponse = await client.PostAsJsonAsync("/login", new
-            {
-                Gebruikersnaam = gebruikersnaam,
-                Wachtwoord = wachtwoord
-            });
-
-            Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
-
-            // Probeer een keuze te maken in Game 2
-            var response = await client.PostAsJsonAsync(
-                "/teamkeuze/create",
-                new
-                {
-                    RondeId = rondeId,
-                    KeuzeId = keuzeId
-                });
-
-            // De gebruiker hoort bij Game 1, niet Game 2
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-
-            // Controleer dat geen keuze is opgeslagen
-            using var controleScope = factory.Services.CreateScope();
-
-            var controleDb = controleScope.ServiceProvider
-                .GetRequiredService<gameflowDb>();
-
-            var aantalKeuzes = await controleDb.TeamKeuzes
-                .AsNoTracking()
-                .CountAsync(tk =>
-                    tk.TeamId == teamId &&
-                    tk.RondeId == rondeId);
-
-            Assert.Equal(0, aantalKeuzes);
+            Assert.Equal(0, await TelTeamKeuzesAsync(factory, data));
         }
         finally
         {
-            // Eerst gegevens van Game 1 opruimen
-            await DeleteTestDataAsync(factory, gameId1, 0);
-
-            // Daarna gegevens van Game 2 en de keuze opruimen
-            await DeleteTestDataAsync(factory, gameId2, keuzeId);
-
-            await factory.DeleteUserByNameAsync(gebruikersnaam);
+            await RuimOpAsync(factory, data, gebruiker);
         }
     }
 
@@ -464,238 +149,274 @@ namespace BackendTests
     {
         using var factory = new TestApiFactory();
         using var client = factory.CreateClient();
-        
-        var gebruikersnaam = TestApiFactory.NewUserName();
-        const string wachtwoord = "T3st!Passw0rd-2026";
-        
-        int gameId = 0;
-        int keuzeId1 = 0;
-        int keuzeId2 = 0;
-        
-        await factory.CreateUserAsync("Team", gebruikersnaam, wachtwoord);
-        
+
+        var gebruiker = TestApiFactory.NewUserName();
+        await factory.CreateUserAsync("Team", gebruiker, Wachtwoord);
+
+        var data = new TestData();
+
         try
         {
-            int teamId;
-            int rondeId;
-            
-            using (var scope = factory.Services.CreateScope())
+            data = await MaakTestgegevensAsync(
+                factory, gebruiker, aantalKeuzes: 2);
+
+            await LoginAsync(client, gebruiker);
+
+            foreach (var keuzeId in data.KeuzeIds)
             {
-                var db = scope.ServiceProvider
-                .GetRequiredService<gameflowDb>();
-                
-                // Testspel aanmaken
-                var game = new Serious_game
+                var response = await MaakKeuzeAsync(
+                    client, data.RondeId, keuzeId);
+
+                Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            }
+
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<gameflowDb>();
+
+            var gemaakteKeuzes = await db.TeamKeuzes.AsNoTracking()
+                .Where(tk =>
+                    tk.TeamId == data.TeamId &&
+                    tk.RondeId == data.RondeId)
+                .ToListAsync();
+
+            Assert.Equal(2, gemaakteKeuzes.Count);
+
+            foreach (var keuzeId in data.KeuzeIds)
+            {
+                Assert.Contains(
+                    gemaakteKeuzes,
+                    tk => tk.KeuzeId == keuzeId);
+            }
+        }
+        finally
+        {
+            await RuimOpAsync(factory, data, gebruiker);
+        }
+    }
+
+    // HELPERMETHODES
+
+    private static async Task LoginAsync(
+        HttpClient client,
+        string gebruiker)
+    {
+        var response = await client.PostAsJsonAsync("/login", new
+        {
+            Gebruikersnaam = gebruiker,
+            Wachtwoord
+        });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    private static Task<HttpResponseMessage> MaakKeuzeAsync(
+        HttpClient client,
+        int rondeId,
+        int keuzeId)
+    {
+        return client.PostAsJsonAsync("/teamkeuze/create", new
+        {
+            RondeId = rondeId,
+            KeuzeId = keuzeId
+        });
+    }
+
+    private static async Task<TestData> MaakTestgegevensAsync(
+        TestApiFactory factory,
+        string gebruiker,
+        string status = "Actief",
+        bool anderSpel = false,
+        int aantalKeuzes = 1)
+    {
+        var data = new TestData();
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<gameflowDb>();
+
+        try
+        {
+            var game = new Serious_game
+            {
+                MaxAantalTeams = 4,
+                MaxTeamgrootte = 6
+            };
+
+            db.Games.Add(game);
+            await db.SaveChangesAsync();
+
+            data.GameIds.Add(game.Id);
+
+            var rondeGameId = game.Id;
+
+            if (anderSpel)
+            {
+                var tweedeGame = new Serious_game
                 {
                     MaxAantalTeams = 4,
                     MaxTeamgrootte = 6
                 };
-                
-                db.Games.Add(game);
+
+                db.Games.Add(tweedeGame);
                 await db.SaveChangesAsync();
-    
-                gameId = game.Id;
-                
-                // Team aanmaken
-                var team = new Team
+
+                data.GameIds.Add(tweedeGame.Id);
+                rondeGameId = tweedeGame.Id;
+            }
+
+            var team = new Team
+            {
+                Teamnaam = "Testteam",
+                Groepscode = $"groep-{Guid.NewGuid():N}",
+                game = game.Id
+            };
+
+            var ronde = new Ronde
+            {
+                GameId = rondeGameId,
+                RondeNummer = 1,
+                Seizoen = "Zomer",
+                Tijdsduur = 30,
+                Status = status,
+                StartTijd = DateTime.UtcNow.AddMinutes(-30),
+                EindTijd = status == "Afgesloten"
+                    ? DateTime.UtcNow
+                    : null
+            };
+
+            db.Teams.Add(team);
+            db.Rondes.Add(ronde);
+
+            for (int i = 0; i < aantalKeuzes; i++)
+            {
+                var keuze = new Keuze
                 {
-                    Teamnaam = "Testteam",
-                    Groepscode = $"groep-{Guid.NewGuid():N}",
-                    game = gameId
-                };
-                
-                db.Teams.Add(team);
-                
-                // Actieve ronde aanmaken
-                var ronde = new Ronde
-                {
-                    GameId = gameId,
-                    RondeNummer = 1,
-                    Seizoen = "Zomer",
-                    Tijdsduur = 30,
-                    Status = "Actief",
-                    StartTijd = DateTime.UtcNow
-                };
-                
-                db.Rondes.Add(ronde);
-                
-                // Twee verschillende keuzes aanmaken
-                var keuze1 = new Keuze
-                {
-                    Naam = "Extra personeel",
-                    Beschrijving = "Extra medewerkers aannemen",
+                    Naam = $"Testkeuze {i + 1}",
+                    Beschrijving = $"Beschrijving {i + 1}",
                     Kosten = 500
                 };
-                
-                var keuze2 = new Keuze
-                {
-                    Naam = "Duurzame producten",
-                    Beschrijving = "Duurzamere producten inkopen",
-                    Kosten = 300
-                };
-                
-                db.Keuzes.AddRange(keuze1, keuze2);
-                await db.SaveChangesAsync();
-                
-                teamId = team.Id;
-                rondeId = ronde.Id;
-                keuzeId1 = keuze1.Id;
-                keuzeId2 = keuze2.Id;
-                
-                // Gebruiker koppelen aan het team
-                var userManager = scope.ServiceProvider
-                .GetRequiredService<UserManager<IdentityUser>>();
-                
-                var user = await userManager.FindByNameAsync(gebruikersnaam);
-                Assert.NotNull(user);
-                
-                db.TeamMemberships.Add(new TeamMembership
-                {
-                    TeamId = teamId,
-                    IdentityUserId = user.Id
-                });
-                
-                await db.SaveChangesAsync();
-            }
-            
-            // Inloggen
-            var loginResponse = await client.PostAsJsonAsync("/login", new
-            {
-                Gebruikersnaam = gebruikersnaam,
-                Wachtwoord = wachtwoord
-            });
-            
-            Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
-            
-            // Eerste keuze maken
-            var eersteResponse = await client.PostAsJsonAsync(
-                "/teamkeuze/create",
-                new
-                {
-                    RondeId = rondeId,
-                    KeuzeId = keuzeId1
-                });
-                
-                Assert.Equal(HttpStatusCode.Created, eersteResponse.StatusCode);
-                
-                // Tweede keuze maken tijdens dezelfde ronde
-                var tweedeResponse = await client.PostAsJsonAsync(
-                    "/teamkeuze/create",
-                    new
-                    {
-                        RondeId = rondeId,
-                        KeuzeId = keuzeId2
-                    });
-                    
-                    Assert.Equal(HttpStatusCode.Created, tweedeResponse.StatusCode);
-                    // Controleer beide opgeslagen keuzes
-                    using var controleScope = factory.Services.CreateScope();
-                    
-                    var controleDb = controleScope.ServiceProvider.GetRequiredService<gameflowDb>();
-                    
-                    var gemaakteKeuzes = await controleDb.TeamKeuzes
-                    .AsNoTracking()
-                    .Where(tk =>
-                    tk.TeamId == teamId &&
-                    tk.RondeId == rondeId)
-                    .ToListAsync();
-                    
-                    Assert.Equal(2, gemaakteKeuzes.Count);
-                    
-                    Assert.Contains(gemaakteKeuzes,
-                    tk => tk.KeuzeId == keuzeId1);
-                    
-                    Assert.Contains(gemaakteKeuzes,
-                    tk => tk.KeuzeId == keuzeId2);
-            }
-            finally
-            {
-                // Eerst de gemaakte keuzes en het spel opruimen
-                await DeleteTestDataAsync(factory, gameId, keuzeId1);
-                
-                // Tweede testkeuze apart verwijderen
-                if (keuzeId2 != 0)
-                {
-                    using var scope = factory.Services.CreateScope();
-                    
-                    var db = scope.ServiceProvider.GetRequiredService<gameflowDb>();
-                    var keuze2 = await db.Keuzes.FindAsync(keuzeId2);
-                    
-                    if (keuze2 is not null)
-                    {
-                        db.Keuzes.Remove(keuze2);
-                        await db.SaveChangesAsync();
-                    }
-                }
-            await factory.DeleteUserByNameAsync(gebruikersnaam);
-        }
-    }
 
-        private static async Task DeleteTestDataAsync(TestApiFactory factory, int gameId, int keuzeId)
-        {
-            if (gameId == 0)
-            return;
-        
-            using var scope = factory.Services.CreateScope();
-        
-            var db = scope.ServiceProvider.GetRequiredService<gameflowDb>();
-        
-            var teamIds = await db.Teams
-            .Where(t => t.game == gameId)
-            .Select(t => t.Id)
-            .ToListAsync();
-        
-            var rondeIds = await db.Rondes
-            .Where(r => r.GameId == gameId)
-            .Select(r => r.Id)
-            .ToListAsync();
-        
-            // Verwijder eerst gemaakte keuzes
-            var teamKeuzes = await db.TeamKeuzes
-            .Where(tk => teamIds.Contains(tk.TeamId))
-            .ToListAsync();
-        
-            db.TeamKeuzes.RemoveRange(teamKeuzes);
-        
-            // Verwijder memberships
-            var memberships = await db.TeamMemberships
-            .Where(m => teamIds.Contains(m.TeamId))
-            .ToListAsync();
-        
-            db.TeamMemberships.RemoveRange(memberships);
-        
-            // Verwijder rondes
-            var rondes = await db.Rondes
-            .Where(r => rondeIds.Contains(r.Id))
-            .ToListAsync();
-        
-            db.Rondes.RemoveRange(rondes);
-        
-            // Verwijder teams
-            var teams = await db.Teams
-            .Where(t => t.game == gameId)
-            .ToListAsync();
-        
-            db.Teams.RemoveRange(teams);
-        
-            // Verwijder spel
-            var game = await db.Games.FindAsync(gameId);
-        
-            if (game is not null)
-            db.Games.Remove(game);
-
-            // Verwijder de aangemaakte testkeuze
-            if (keuzeId != 0)
-            {
-                var keuze = await db.Keuzes.FindAsync(keuzeId);
-
-                if (keuze is not null)
-                {
-                    db.Keuzes.Remove(keuze);
-                }
+                db.Keuzes.Add(keuze);
             }
 
             await db.SaveChangesAsync();
+
+            data.TeamId = team.Id;
+            data.RondeId = ronde.Id;
+
+            data.KeuzeIds.AddRange(
+                db.ChangeTracker.Entries<Keuze>()
+                    .Where(e => e.Entity.Id > 0 &&
+                                e.Entity.Naam.StartsWith("Testkeuze "))
+                    .Select(e => e.Entity.Id));
+
+            var userManager = scope.ServiceProvider
+                .GetRequiredService<UserManager<IdentityUser>>();
+
+            var user = await userManager.FindByNameAsync(gebruiker);
+            Assert.NotNull(user);
+
+            db.TeamMemberships.Add(new TeamMembership
+            {
+                TeamId = team.Id,
+                IdentityUserId = user.Id
+            });
+
+            await db.SaveChangesAsync();
+
+            return data;
         }
+        catch
+        {
+            await RuimTestgegevensOpAsync(factory, data);
+            throw;
+        }
+    }
+
+    private static async Task<int> TelTeamKeuzesAsync(
+        TestApiFactory factory,
+        TestData data)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<gameflowDb>();
+
+        return await db.TeamKeuzes.AsNoTracking()
+            .CountAsync(tk =>
+                tk.TeamId == data.TeamId &&
+                tk.RondeId == data.RondeId);
+    }
+
+    private static async Task RuimOpAsync(
+        TestApiFactory factory,
+        TestData data,
+        string gebruiker)
+    {
+        try
+        {
+            await RuimTestgegevensOpAsync(factory, data);
+        }
+        finally
+        {
+            await factory.DeleteUserByNameAsync(gebruiker);
+        }
+    }
+
+    private static async Task RuimTestgegevensOpAsync(
+        TestApiFactory factory,
+        TestData data)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<gameflowDb>();
+
+        if (data.TeamId != 0)
+        {
+            db.TeamKeuzes.RemoveRange(
+                await db.TeamKeuzes
+                    .Where(tk => tk.TeamId == data.TeamId)
+                    .ToListAsync());
+
+            db.TeamMemberships.RemoveRange(
+                await db.TeamMemberships
+                    .Where(m => m.TeamId == data.TeamId)
+                    .ToListAsync());
+        }
+
+        if (data.RondeId != 0)
+        {
+            var ronde = await db.Rondes.FindAsync(data.RondeId);
+            if (ronde is not null)
+                db.Rondes.Remove(ronde);
+        }
+
+        if (data.TeamId != 0)
+        {
+            var team = await db.Teams.FindAsync(data.TeamId);
+            if (team is not null)
+                db.Teams.Remove(team);
+        }
+
+        foreach (var keuzeId in data.KeuzeIds)
+        {
+            var keuze = await db.Keuzes.FindAsync(keuzeId);
+            if (keuze is not null)
+                db.Keuzes.Remove(keuze);
+        }
+
+        foreach (var gameId in data.GameIds)
+        {
+            var game = await db.Games.FindAsync(gameId);
+            if (game is not null)
+                db.Games.Remove(game);
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    private sealed class TestData
+    {
+        public List<int> GameIds { get; } = new();
+        public List<int> KeuzeIds { get; } = new();
+
+        public int TeamId { get; set; }
+        public int RondeId { get; set; }
     }
 }
