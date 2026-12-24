@@ -1,4 +1,9 @@
 
+/* =========================================
+   GAMEFLOW - DASHBOARD
+   ========================================= */
+
+/* Algemene instellingen */
 * {
     margin: 0;
     padding: 0;
@@ -7,263 +12,483 @@
 
 body {
     font-family: Arial, sans-serif;
-    background-color: #f5f5f5;
-    color: #111;
-}
-
-.container {
-    width: 100%;
-    min-height: 100vh;
-    margin: 0;
-    background-color: #f6f8f4;
-}
-
-
-header {
-    height: 100px;
-    padding: 13px 15px;
-
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-
-    border-bottom: 1px solid #e8e8e8;
-}
-
-.logo-container {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.logo {
-    width: 50px;
-    height: 50px;
-
-    background-color: #2d2d2d;
-    color: white;
-    border-radius: 17px;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    font-size: 22px;
-}
-
-.logo-container h3 {
-    font-size: 16px;
-}
-
-.settings-btn {
-    padding: 12px 18px;
-    background-color: white;
-    border: 1px solid #16804b;
-    border-radius: 30px;
-
-    font-weight: bold;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-main {
-    padding: 0 35px 70px;
-}
-
-.dashboard-header {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 55px;
-}
-
-.dashboard-header h2 {
-    font-size: 16px;
-}
-
-.ronde {
-    position: absolute;
-    right: 0;
-
-    border: 1px solid #8bc5a4;
-    color: #167c48;
-
-    padding: 8px 17px;
-    border-radius: 20px;
-
-    font-size: 10px;
-    font-weight: bold;
-}
-
-.beslissingen {
-    margin-top: 6px;
-}
-
-.informatie {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 15px;
-}
-
-.informatie h3,
-.strategie h3 {
-    font-size: 16px;
-    margin-bottom: 18px;
-}
-
-.informatie p,
-.strategie p {
-    font-size: 11px;
-}
-
-.budget {
-    text-align: center;
-}
-
-.budget h3 {
-    margin: 4px 0 14px;
-}
-
-.budget-bedrag {
-    display: inline-block;
-    padding: 12px 18px;
-
-    border-radius: 30px;
-    border: 1px solid #eee;
-
-    background-color: white;
-    font-size: 17px;
-    font-weight: bold;
-}
-
-.doelen-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 25px 28px;
-    margin-top: 25px;
-}
-
-.uitklapbaar {
-    width: 100%;
-    min-width: 0;
-}
-
-.uitklapbaar summary {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-
-    min-height: 45px;
-    padding: 6px 15px;
-
-    background-color: white;
-    border: 1px solid #ededed;
-    border-radius: 30px;
-
-    font-size: 16px;
-    font-weight: bold;
-
-    cursor: pointer;
-    list-style: none;
-}
-
-.uitklapbaar summary::-webkit-details-marker {
-    display: none;
-}
-
-.uitklapbaar summary::before {
-    content: "☆";
-
-    width: 30px;
-    height: 30px;
-    flex-shrink: 0;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    background-color: #2d2d2d;
-    color: white;
-    border-radius: 50%;
-
-    font-size: 17px;
-}
-
-.uitklapbaar summary::after {
-    content: "▼";
-    margin-left: auto;
-    font-size: 11px;
-
-    transition: transform 0.2s;
-}
-
-.uitklapbaar[open] summary::after {
-    transform: rotate(180deg);
-}
-
-.tekstvak {
-    min-height: 100px;
-    margin-top: 10px;
-    padding: 20px;
-
-    background-color: white;
-    border: 1px solid #ededed;
-    border-radius: 20px;
-
-    font-size: 13px;
+    background-color: #f5f7f3;
+    color: #202820;
     line-height: 1.6;
 }
 
-.strategie {
+.toepassing {
+    width: 100%;
+    min-height: 100vh;
+    background-color: #f6f8f4;
+}
+
+/* =========================================
+   HEADER EN NAVIGATIE
+   ========================================= */
+
+.koptekst {
+    min-height: 100px;
+    padding: 18px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e5eae3;
+}
+
+.logo {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #2d2d2d;
+    color: #ffffff;
+    border-radius: 15px;
+    font-size: 24px;
+    text-decoration: none;
+}
+
+.merknaam {
+    margin-right: auto;
+}
+
+.merknaam small {
+    color: #25804c;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.merknaam h1 {
+    font-size: 19px;
+    line-height: 1.4;
+}
+
+.navigatie {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.knop {
+    display: inline-block;
+    padding: 10px 19px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.knop.primair {
+    background-color: #ffffff;
+    color: #167c48;
+    border: 1px solid #8bc5a4;
+}
+
+.knop.primair:hover {
+    background-color: #e8f4eb;
+}
+
+/* =========================================
+   ALGEMENE DASHBOARDLAY-OUT
+   ========================================= */
+
+.overzichtspagina {
+    width: min(1200px, 90%);
+    margin: 0 auto;
+    padding: 40px 0 70px;
+}
+
+.overzicht-onderdeel {
     margin-top: 42px;
 }
 
-.strategie h3 {
+.overzicht-onderdeel > h2,
+.overzicht-kop h2,
+.overzicht-actie h2 {
+    margin-bottom: 20px;
+    font-size: 22px;
+    color: #24352a;
+}
+
+.bovenlabel {
+    display: block;
+    margin-bottom: 8px;
+    color: #25804c;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.overzicht-teller {
+    padding: 8px 14px;
+    background-color: #ffffff;
+    border: 1px solid #e2e9e1;
+    border-radius: 20px;
+    color: #526456;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* =========================================
+   WELKOMSTSECTIE
+   ========================================= */
+
+.overzicht-intro {
+    padding: 38px;
+    background-color: #e8f1e7;
+    border: 1px solid #dce8da;
+    border-radius: 20px;
+}
+
+.overzicht-welkom h2 {
+    margin-bottom: 12px;
+    color: #233d2c;
+    font-size: 30px;
+}
+
+.overzicht-welkom > p {
+    color: #536456;
+    font-size: 14px;
+}
+
+.overzicht-gegevens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.overzicht-gegevens span {
+    padding: 9px 15px;
+    background-color: #ffffff;
+    border: 1px solid #dce8da;
+    border-radius: 20px;
+    color: #385340;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* =========================================
+   MANAGEMENT- EN FINANCIEEL OVERZICHT
+   ========================================= */
+
+.overzicht-raster {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.overzicht-kaart {
+    min-width: 0;
+    padding: 23px;
+    background-color: #ffffff;
+    border: 1px solid #e8ece6;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(30, 55, 35, 0.04);
+}
+
+.overzicht-kaart h3 {
+    margin-bottom: 12px;
+    color: #526456;
+    font-size: 14px;
+}
+
+.overzicht-kaart p {
+    color: #263b2b;
+    font-size: 14px;
+}
+
+.overzicht-kaart .overzicht-waarde {
+    color: #187c48;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.overzicht-onderdeel:nth-of-type(3) .overzicht-raster {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* =========================================
+   SEIZOENSOVERZICHT
+   ========================================= */
+
+.overzicht-kop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.overzicht-kop h2 {
+    margin-bottom: 0;
+}
+
+.seizoenenraster {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.seizoenskaart {
+    min-width: 0;
+    padding: 22px;
+    background-color: #ffffff;
+    border: 1px solid #e8ece6;
+    border-radius: 16px;
+}
+
+.seizoenskaart.actief-seizoen {
+    border: 2px solid #4b9b66;
+    background-color: #f0f7ef;
+}
+
+.seizoensicoon {
+    margin-bottom: 12px;
+    font-size: 30px;
+}
+
+.seizoensstatus {
+    display: block;
+    margin-bottom: 8px;
+    color: #25804c;
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.seizoenskaart h3 {
+    margin-bottom: 10px;
+    color: #263b2b;
+    font-size: 20px;
+}
+
+.seizoenskaart p {
+    min-height: 65px;
+    color: #667368;
+    font-size: 12px;
+}
+
+.seizoensvoetregel {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 18px;
+    padding-top: 13px;
+    border-top: 1px solid #e7ece5;
+    color: #526456;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* =========================================
+   PRESTATIE-INDICATOREN
+   ========================================= */
+
+.prestatie-indicatoren-raster {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.prestatie-indicator-kaart {
+    min-width: 0;
+    padding: 23px;
+    background-color: #ffffff;
+    border: 1px solid #e8ece6;
+    border-radius: 16px;
+}
+
+.prestatie-indicator-kop {
     margin-bottom: 18px;
 }
 
-.strategie-uitklapbaar {
-    max-width: 400px;
-    margin: 20px auto;
+.prestatie-indicator-label {
+    color: #354a3a;
+    font-size: 14px;
+    font-weight: bold;
 }
 
-@media (max-width: 650px) {
+.prestatie-indicator-waarde {
+    margin-bottom: 12px;
+    color: #187c48;
+    font-size: 28px;
+    font-weight: bold;
+}
 
-    header {
-        padding: 12px;
-        height: 85px;
+.prestatie-indicator-balk {
+    height: 9px;
+    overflow: hidden;
+    background-color: #e9eee8;
+    border-radius: 10px;
+}
+
+.prestatie-indicator-voortgang {
+    height: 100%;
+    background-color: #4b9b66;
+    border-radius: 10px;
+}
+
+.prestatie-indicator-beschrijving {
+    margin-top: 12px;
+    color: #667368;
+    font-size: 12px;
+}
+
+.overzicht-opmerking {
+    margin-top: 15px;
+    color: #788278;
+    font-size: 11px;
+}
+
+/* =========================================
+   TEAMRANGLIJST
+   ========================================= */
+
+.overzicht-onderdeel > .overzicht-kaart p {
+    padding: 12px 0;
+    border-bottom: 1px solid #edf0eb;
+    font-weight: bold;
+}
+
+.overzicht-onderdeel > .overzicht-kaart p:last-child {
+    border-bottom: none;
+}
+
+/* =========================================
+   AFSLUITENDE ACTIE
+   ========================================= */
+
+.overzicht-actie {
+    margin-top: 45px;
+    padding: 35px;
+    text-align: center;
+    background-color: #e8f1e7;
+    border: 1px solid #dce8da;
+    border-radius: 18px;
+}
+
+.overzicht-actie h2 {
+    margin-bottom: 10px;
+}
+
+.overzicht-actie p {
+    margin-bottom: 22px;
+    color: #536456;
+    font-size: 13px;
+}
+
+.overzicht-actie .knop {
+    background-color: #237b48;
+    color: #ffffff;
+    border: 1px solid #237b48;
+}
+
+.overzicht-actie .knop:hover {
+    background-color: #195e36;
+}
+
+/* =========================================
+   VOETTEKST
+   ========================================= */
+
+.voettekst {
+    padding: 22px;
+    text-align: center;
+    background-color: #ffffff;
+    border-top: 1px solid #e5eae3;
+}
+
+.voettekst p {
+    color: #758076;
+    font-size: 11px;
+}
+
+/* =========================================
+   RESPONSIVE ONTWERP
+   ========================================= */
+
+@media (max-width: 900px) {
+    .overzicht-raster,
+    .seizoenenraster {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .logo-container h3 {
-        font-size: 12px;
-    }
-
-    main {
-        padding: 0 18px 40px;
-    }
-
-    .doelen-grid {
+    .prestatie-indicatoren-raster {
         grid-template-columns: 1fr;
-        gap: 15px;
-        margin-top: 20px;
     }
 
-    .informatie h3 {
-        font-size: 13px;
+    .koptekst {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 600px) {
+    .koptekst {
+        padding: 15px;
+        gap: 12px;
     }
 
-    .budget h3 {
-        font-size: 12px;
-    }
-
-    .budget-bedrag {
+    .merknaam h1 {
         font-size: 14px;
     }
 
-    .strategie {
-        margin-top: 35px;
+    .navigatie {
+        width: 100%;
     }
 
+    .navigatie .knop {
+        flex: 1;
+        text-align: center;
+        padding: 9px;
+        font-size: 11px;
+    }
+
+    .overzichtspagina {
+        width: 92%;
+        padding-top: 22px;
+    }
+
+    .overzicht-intro {
+        padding: 23px;
+    }
+
+    .overzicht-welkom h2 {
+        font-size: 23px;
+    }
+
+    .overzicht-onderdeel > h2,
+    .overzicht-kop h2,
+    .overzicht-actie h2 {
+        font-size: 19px;
+    }
+
+    .overzicht-raster,
+    .seizoenenraster {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .overzicht-onderdeel:nth-of-type(3) .overzicht-raster {
+        grid-template-columns: 1fr;
+    }
+
+    .overzicht-kop {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .overzicht-gegevens {
+        flex-direction: column;
+    }
+
+    .overzicht-actie {
+        padding: 25px 18px;
+    }
 }

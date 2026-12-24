@@ -33,6 +33,33 @@ namespace backend.Migrations
                     b.ToTable("Games");
                 });
 
+            modelBuilder.Entity("Supermarkt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Informatie")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Naam")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Vaste_Lasten")
+                        .HasColumnType("int");
+
+                    b.Property<int>("groep")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Supermarkt");
+                });
+
             modelBuilder.Entity("Team", b =>
                 {
                     b.Property<int>("Id")
@@ -54,6 +81,9 @@ namespace backend.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("game")
+                        .HasColumnType("int");
+
+                    b.Property<int>("supermarkt")
                         .HasColumnType("int");
 
                     b.HasKey("Id");

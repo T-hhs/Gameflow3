@@ -1,0 +1,80 @@
+
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "GameFlow - Backend starten",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "run",
+                "--project",
+                "${workspaceFolder}/backend/backend.csproj"
+            ],
+            "problemMatcher": "$msCompile",
+            "isBackground": true
+        },
+        {
+            "label": "GameFlow - Migrations controleren",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "ef",
+                "migrations",
+                "list",
+                "--project",
+                "${workspaceFolder}/backend/backend.csproj",
+                "--startup-project",
+                "${workspaceFolder}/backend/backend.csproj"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "GameFlow - Database bijwerken",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "ef",
+                "database",
+                "update",
+                "--project",
+                "${workspaceFolder}/backend/backend.csproj",
+                "--startup-project",
+                "${workspaceFolder}/backend/backend.csproj"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "GameFlow - Supermarkt migration maken",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "ef",
+                "migrations",
+                "add",
+                "AddSupermarkt",
+                "--project",
+                "${workspaceFolder}/backend/backend.csproj",
+                "--startup-project",
+                "${workspaceFolder}/backend/backend.csproj"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "GameFlow - Game kolom migration maken",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "ef",
+                "migrations",
+                "add",
+                "AddGameColumn",
+                "--project",
+                "${workspaceFolder}/backend/backend.csproj",
+                "--startup-project",
+                "${workspaceFolder}/backend/backend.csproj"
+            ],
+            "problemMatcher": []
+        }
+    ]
+}

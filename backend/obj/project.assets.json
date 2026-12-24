@@ -4197,19 +4197,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\tijke\\.nuget\\packages\\": {}
+    "/Users/andio/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\tijke\\OneDrive\\Documents\\HBO-ICT\\SE3\\Project\\Gameflow3\\backend\\backend.csproj",
+      "projectUniqueName": "/Users/andio/Desktop/Gameflow3/Gameflow3/backend/backend.csproj",
       "projectName": "backend",
-      "projectPath": "C:\\Users\\tijke\\OneDrive\\Documents\\HBO-ICT\\SE3\\Project\\Gameflow3\\backend\\backend.csproj",
-      "packagesPath": "C:\\Users\\tijke\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\tijke\\OneDrive\\Documents\\HBO-ICT\\SE3\\Project\\Gameflow3\\backend\\obj\\",
+      "projectPath": "/Users/andio/Desktop/Gameflow3/Gameflow3/backend/backend.csproj",
+      "packagesPath": "/Users/andio/.nuget/packages/",
+      "outputPath": "/Users/andio/Desktop/Gameflow3/Gameflow3/backend/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\tijke\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "/Users/andio/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -4279,7 +4279,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "/Users/andio/Library/Application Support/dotnetup/dotnet/sdk/10.0.405/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registreren | Supermarktmanager Simulator</title>
+    <link rel="stylesheet" href="../css/LogIn.css">
+    <script src="../js/api-config.js" defer></script>
+    <script src="../js/Register.js" defer></script>
+</head>
+
+<body>
+    <main class="auth-shell">
+        <a class="back-link" href="MainScreen.html">Terug naar start</a>
+
+        <section class="auth-card" aria-labelledby="page-title">
+            <h1 id="page-title">Registreren</h1>
+            <p class="intro">Maak een teamaccount aan om mee te spelen.</p>
+
+            <form id="register-form" method="post">
+                <div class="form-field">
+                    <label for="naam">Gebruikersnaam</label>
+                    <input type="text" id="naam" name="naam"
+                        autocomplete="username" minlength="3" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="wachtwoord">Wachtwoord</label>
+                    <input type="password" id="wachtwoord" name="wachtwoord"
+                        autocomplete="new-password" minlength="12" required
+                        aria-describedby="wachtwoord-hulp">
+                    <small id="wachtwoord-hulp">
+                        Minimaal 12 tekens, met een hoofdletter, kleine letter,
+                        cijfer en speciaal teken.
+                    </small>
+                </div>
+
+                <div class="form-field">
+                    <label for="wachtwoord-bevestiging">Wachtwoord bevestigen</label>
+                    <input type="password" id="wachtwoord-bevestiging"
+                        name="wachtwoord-bevestiging" autocomplete="new-password"
+                        minlength="12" required>
+                </div>
+
+                <button class="submit-button" type="submit">Registreren</button>
+                <p class="form-feedback" id="register-feedback"
+                    aria-live="polite" role="status"></p>
+            </form>
+
+            <p class="switch-link">
+                Al een account? <a href="LogIn.html">Inloggen</a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>
