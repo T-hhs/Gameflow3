@@ -12,6 +12,8 @@ public static class GameEndpoints
             .RequireAuthorization("TeamPolicy");
         gameGroup.MapCreateGameEndpoint()
             .RequireAuthorization("SpelleiderPolicy");
+        gameGroup.MapGetRanglijstEndpoint()
+            .RequireAuthorization("TeamPolicy");
 
         return gameGroup;
     }
