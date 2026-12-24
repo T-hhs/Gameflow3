@@ -20,9 +20,13 @@ ON T.groepscode = S.groep
 JOIN Bepaling B
 ON S.supermarktnr = B.supermarktnr
 GROUP BY T.groepscode, T.teamnaam; */
-USE Gameflow3;
+USE Gameflow3_Test;
+GO
 
-SELECT TK.Id, TK.TeamId, TK.RondeId, K.Naam
-FROM TeamKeuzes TK
-JOIN Keuzes K ON TK.KeuzeId = K.Id
-WHERE TK.TeamId = 1 AND TK.RondeId = 2;
+SELECT name
+FROM sys.tables
+WHERE name IN ('Keuzes', 'TeamKeuzes');
+
+SELECT MigrationId
+FROM __EFMigrationsHistory
+ORDER BY MigrationId;
