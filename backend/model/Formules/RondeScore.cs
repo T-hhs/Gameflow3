@@ -1,5 +1,4 @@
-﻿using backend.model.Formules.Ronde;
-namespace backend.model.Formules.Ronde
+﻿namespace backend.model.Formules
 {
     public class RondeScore
     {
