@@ -11,9 +11,9 @@ namespace BackendTests.Formules
             MarktSegmentData marktSegment = new MarktSegmentData { OpeningsUren = 12, PersoneelsBezettingsFactor = 0.85, OmzetPerKlant = 22.83 };
             SupermarktParameters parameters = new SupermarktParameters
             { Geld = 100000, Schuld = 250000, WinkelOppervlakte = 900, VulGraad = 97, AantalPersoneel = 13, KlantTevredenheid = 7.8, MarktSegment = MarktSegmentEnum.HardDiscount, DervingsPercentage = 1.5, MarketingBudget = 12000 };
-            var supermarktAfgeleiden = SupermarktAfgeleiden.Bereken(parameters, marktSegment);
+            var rondeData = new RondeData(parameters, marktSegment);
             //act
-            var resultaat = RondeScore.TotaalRondeScore(parameters, marktSegment, supermarktAfgeleiden);
+            var resultaat = RondeScore.TotaalRondeScore(rondeData);
             //assert
             Assert.Equal(6.1, resultaat.ScoreOmzetPerGewerktUur,0.1);
             Assert.Equal(4.6, resultaat.ScoreOmzetPerOppervlakte, 0.1);

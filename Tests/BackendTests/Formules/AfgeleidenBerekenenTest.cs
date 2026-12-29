@@ -16,7 +16,7 @@ namespace BackendTests.Formules
             { Geld = 100000, Schuld = 250000, WinkelOppervlakte = 900, VulGraad = 97, AantalPersoneel = 13, KlantTevredenheid = 7.8, MarktSegment = MarktSegmentEnum.HardDiscount, DervingsPercentage = 1.5, MarketingBudget = 12000};
 
             // ACT
-            var resulaat = SupermarktAfgeleiden.Bereken(parameters, marktSegment);
+            var resulaat = new SupermarktAfgeleiden(parameters, marktSegment);
 
             // ASSERT
             Assert.Equal(7.63, resulaat.PersoneelsBezetting, 0.01f);

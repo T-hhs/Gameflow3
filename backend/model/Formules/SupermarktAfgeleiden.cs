@@ -9,6 +9,16 @@
         public double WinstPerKwartaal { get; set; }
         public double WinstPercentage {  get; set; }
 
+        public SupermarktAfgeleiden(SupermarktParameters superMarkt, MarktSegmentData marktSegment)
+        {
+            PersoneelsBezetting = BerekenPersoneelsBezetting(superMarkt, marktSegment);
+            KlantenPerDag = BerekenKlantenPerDag(superMarkt, marktSegment, PersoneelsBezetting);
+            OmzetPerKwartaal = BerekenenOmzetPerKwartaal(superMarkt, marktSegment, KlantenPerDag);
+            KostenPerKwartaal = BerekenenKostenPerKwartaal(superMarkt, marktSegment, OmzetPerKwartaal, PersoneelsBezetting);
+            WinstPerKwartaal = BerekenenWinstPerKwartaal(OmzetPerKwartaal, KostenPerKwartaal);
+            WinstPercentage = BerekenenWinstPercentage(WinstPerKwartaal, OmzetPerKwartaal);
+        }
+
         private static double BerekenPersoneelsBezetting(SupermarktParameters superMarkt, MarktSegmentData marktSegment)
         {
             double waarde = 5.0 * Math.Pow(superMarkt.WinkelOppervlakte / 300, 0.4) * Math.Pow((double)superMarkt.AantalPersoneel / 8, 0.3) * marktSegment.PersoneelsBezettingsFactor * Math.Pow(marktSegment.OpeningsUren / 12, 0.3);
@@ -43,18 +53,6 @@
         {
             double waarde = winstPerKwartaal / omzetPerKwartaal;
             return waarde;
-        }
-
-        public static SupermarktAfgeleiden Bereken(SupermarktParameters superMarkt, MarktSegmentData marktSegment)
-        {
-            var resultaat = new SupermarktAfgeleiden();
-            resultaat.PersoneelsBezetting = BerekenPersoneelsBezetting(superMarkt, marktSegment);
-            resultaat.KlantenPerDag = BerekenKlantenPerDag(superMarkt, marktSegment, resultaat.PersoneelsBezetting);
-            resultaat.OmzetPerKwartaal = BerekenenOmzetPerKwartaal(superMarkt, marktSegment, resultaat.KlantenPerDag);
-            resultaat.KostenPerKwartaal = BerekenenKostenPerKwartaal(superMarkt, marktSegment, resultaat.OmzetPerKwartaal, resultaat.PersoneelsBezetting);
-            resultaat.WinstPerKwartaal = BerekenenWinstPerKwartaal(resultaat.OmzetPerKwartaal, resultaat.KostenPerKwartaal);
-            resultaat.WinstPercentage = BerekenenWinstPercentage(resultaat.WinstPerKwartaal, resultaat.OmzetPerKwartaal);
-            return resultaat;
         }
     }
 }
