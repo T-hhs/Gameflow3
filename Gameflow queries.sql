@@ -21,13 +21,8 @@ JOIN Bepaling B
 ON S.supermarktnr = B.supermarktnr
 GROUP BY T.groepscode, T.teamnaam; */
 
-USE Gameflow3_Test;
-GO
-
-SELECT name
-FROM sys.tables
-WHERE name = 'Rondes';
-
-SELECT MigrationId
-FROM __EFMigrationsHistory
-ORDER BY MigrationId;
+SELECT
+    fk.name AS ForeignKeyNaam,
+    OBJECT_NAME(fk.referenced_object_id) AS VerwijstNaar
+FROM sys.foreign_keys fk
+WHERE fk.parent_object_id = OBJECT_ID('dbo.Supermarkt');
